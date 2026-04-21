@@ -79,12 +79,22 @@ export const asyncRoutes = [
     meta: { title: "民宿管理", icon: "home-5-fill", defaultOpen: true },
     children: [
       {
-        path: "room",
-        name: "Room",
-        component: () => import("@/views/homestay/room/index.vue"),
+        path: "roomCalendar",
+        name: "RoomCalendar",
+        component: () => import("@/views/homestay/roomCalendar/index.vue"),
         meta: {
-          title: "房源管理",
-          icon: "building-2-fill",
+          title: "房态日历",
+          icon: "calendar-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "checkIn",
+        name: "CheckIn",
+        component: () => import("@/views/homestay/checkIn/index.vue"),
+        meta: {
+          title: "入住管理",
+          icon: "door-open-fill",
           permissions: ["admin"],
         },
       },
@@ -99,12 +109,32 @@ export const asyncRoutes = [
         },
       },
       {
+        path: "room",
+        name: "Room",
+        component: () => import("@/views/homestay/room/index.vue"),
+        meta: {
+          title: "房源管理",
+          icon: "building-2-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
         path: "roomType",
         name: "RoomType",
         component: () => import("@/views/homestay/roomType/index.vue"),
         meta: {
           title: "房型分类",
           icon: "layout-grid-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "customer",
+        name: "Customer",
+        component: () => import("@/views/homestay/customer/index.vue"),
+        meta: {
+          title: "客户管理",
+          icon: "user-3-fill",
           permissions: ["admin"],
         },
       },
