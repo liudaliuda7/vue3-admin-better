@@ -125,12 +125,29 @@ export const faToElIcon = (icon) => {
     qq: "ChatDotRound",
     vuejs: "ElementPlus",
 
+    // 民宿管理系统新增图标
+    "home-5-fill": "HomeFilled",
+    "building-2-fill": "OfficeBuilding",
+    "receipt-fill": "Document",
+    "layout-grid-fill": "Grid",
+    "hotel-fill": "OfficeBuilding",
+    "file-list-2-fill": "List",
+    "list-check": "Grid",
+
     // 默认情况
     default: "More",
   };
 
-  // 返回映射的Element Plus图标名，如果没有映射则返回默认图标
-  return iconMap[iconName] || iconMap["default"];
+  // 如果图标名已经是CamelCase格式（Element Plus图标名），直接返回
+  // 否则在映射表中查找，找不到则返回默认图标
+  if (iconMap[iconName]) {
+    return iconMap[iconName];
+  }
+  // 支持直接使用Element Plus图标名称（如HomeFilled, OfficeBuilding等）
+  if (/^[A-Z][a-zA-Z]*$/.test(iconName)) {
+    return iconName;
+  }
+  return iconMap["default"];
 };
 
 const install = (app) => {
