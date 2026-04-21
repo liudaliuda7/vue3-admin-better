@@ -17,12 +17,52 @@ const data = [
     ],
   },
   {
+    path: "/homestay",
+    component: "Layout",
+    redirect: "noRedirect",
+    name: "Homestay",
+    alwaysShow: true,
+    meta: { title: "民宿管理", icon: "home-5-fill", defaultOpen: true },
+    children: [
+      {
+        path: "room",
+        name: "Room",
+        component: "@/views/homestay/room/index",
+        meta: {
+          title: "房源管理",
+          icon: "building-2-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "order",
+        name: "HomestayOrder",
+        component: "@/views/homestay/order/index",
+        meta: {
+          title: "订单管理",
+          icon: "receipt-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "roomType",
+        name: "RoomType",
+        component: "@/views/homestay/roomType/index",
+        meta: {
+          title: "房型分类",
+          icon: "layout-grid-fill",
+          permissions: ["admin"],
+        },
+      },
+    ],
+  },
+  {
     path: "/vab",
     component: "Layout",
     redirect: "noRedirect",
     name: "Vab",
     alwaysShow: true,
-    meta: { title: "组件", icon: "cloud" },
+    meta: { title: "组件示例", icon: "box-open" },
     children: [
       {
         path: "permissions",
