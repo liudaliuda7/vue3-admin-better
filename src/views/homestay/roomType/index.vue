@@ -280,17 +280,21 @@
       v-model="detailDialogVisible"
       title="房型详情"
       width="900px"
+      class="detail-dialog"
     >
-      <el-row :gutter="20">
-        <el-col :span="8">
-          <el-carousel :interval="4000" type="card" height="250px">
+      <div class="dialog-content-wrapper">
+        <div class="carousel-section">
+          <el-carousel :interval="4000" type="card" height="300px">
             <el-carousel-item v-for="(img, index) in detailRoomType.images" :key="index">
               <img :src="img" style="width: 100%; height: 100%; object-fit: cover" />
             </el-carousel-item>
           </el-carousel>
-        </el-col>
-        <el-col :span="16">
-          <el-descriptions :column="2" border>
+        </div>
+
+        <el-divider style="margin: 20px 0">房型信息</el-divider>
+
+        <div class="info-section">
+          <el-descriptions :column="4" border>
             <el-descriptions-item label="房型名称">
               <span class="detail-name">{{ detailRoomType.name }}</span>
             </el-descriptions-item>
@@ -322,24 +326,24 @@
             </el-descriptions-item>
             <el-descriptions-item label="排序">{{ detailRoomType.sort }}</el-descriptions-item>
           </el-descriptions>
-        </el-col>
-      </el-row>
+        </div>
 
-      <el-divider>房间设施</el-divider>
-      <div class="facilities-detail">
-        <el-tag
-          v-for="(facility, index) in detailRoomType.facilities"
-          :key="index"
-          size="large"
-          style="margin: 5px"
-        >
-          {{ facility }}
-        </el-tag>
-      </div>
+        <el-divider style="margin: 20px 0">房间设施</el-divider>
+        <div class="facilities-detail">
+          <el-tag
+            v-for="(facility, index) in detailRoomType.facilities"
+            :key="index"
+            size="large"
+            style="margin: 5px"
+          >
+            {{ facility }}
+          </el-tag>
+        </div>
 
-      <el-divider>房型描述</el-divider>
-      <div class="description-detail">
-        {{ detailRoomType.description }}
+        <el-divider style="margin: 20px 0">房型描述</el-divider>
+        <div class="description-detail">
+          {{ detailRoomType.description }}
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -603,6 +607,25 @@ export default {
     line-height: 1.8;
     color: #666;
     padding: 10px 0;
+  }
+
+  .dialog-content-wrapper {
+    padding-top: 10px;
+
+    .carousel-section {
+      margin-bottom: 10px;
+    }
+
+    .info-section {
+      margin-top: 10px;
+    }
+  }
+}
+
+:deep(.detail-dialog) {
+  .el-dialog__body {
+    padding-top: 20px !important;
+    padding-bottom: 20px;
   }
 }
 </style>
