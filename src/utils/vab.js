@@ -133,6 +133,9 @@ export const faToElIcon = (icon) => {
     "hotel-fill": "OfficeBuilding",
     "file-list-2-fill": "List",
     "list-check": "Grid",
+    "calendar-fill": "Calendar",
+    "door-open-fill": "Door",
+    "user-3-fill": "User",
 
     // 默认情况
     default: "More",

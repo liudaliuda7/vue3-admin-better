@@ -25,12 +25,22 @@ const data = [
     meta: { title: "民宿管理", icon: "home-5-fill", defaultOpen: true },
     children: [
       {
-        path: "room",
-        name: "Room",
-        component: "@/views/homestay/room/index",
+        path: "roomCalendar",
+        name: "RoomCalendar",
+        component: "@/views/homestay/roomCalendar/index",
         meta: {
-          title: "房源管理",
-          icon: "building-2-fill",
+          title: "房态日历",
+          icon: "calendar-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "checkIn",
+        name: "CheckIn",
+        component: "@/views/homestay/checkIn/index",
+        meta: {
+          title: "入住管理",
+          icon: "door-open-fill",
           permissions: ["admin"],
         },
       },
@@ -45,12 +55,32 @@ const data = [
         },
       },
       {
+        path: "room",
+        name: "Room",
+        component: "@/views/homestay/room/index",
+        meta: {
+          title: "房源管理",
+          icon: "building-2-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
         path: "roomType",
         name: "RoomType",
         component: "@/views/homestay/roomType/index",
         meta: {
           title: "房型分类",
           icon: "layout-grid-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "customer",
+        name: "Customer",
+        component: "@/views/homestay/customer/index",
+        meta: {
+          title: "客户管理",
+          icon: "user-3-fill",
           permissions: ["admin"],
         },
       },
