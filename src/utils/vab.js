@@ -135,7 +135,7 @@ export const faToElIcon = (icon) => {
     "list-check": "Grid",
     "calendar-fill": "Calendar",
     "door-open-fill": "Door",
-    "user-3-fill": "User",
+    "user-3-fill": "UserFilled",
 
     // 默认情况
     default: "More",
