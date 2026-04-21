@@ -84,7 +84,7 @@ export const asyncRoutes = [
         component: () => import("@/views/homestay/room/index.vue"),
         meta: {
           title: "房源管理",
-          icon: "hotel-fill",
+          icon: "building-2-fill",
           permissions: ["admin"],
         },
       },
@@ -94,7 +94,7 @@ export const asyncRoutes = [
         component: () => import("@/views/homestay/order/index.vue"),
         meta: {
           title: "订单管理",
-          icon: "file-list-2-fill",
+          icon: "receipt-fill",
           permissions: ["admin"],
         },
       },
@@ -104,7 +104,7 @@ export const asyncRoutes = [
         component: () => import("@/views/homestay/roomType/index.vue"),
         meta: {
           title: "房型分类",
-          icon: "list-check",
+          icon: "layout-grid-fill",
           permissions: ["admin"],
         },
       },

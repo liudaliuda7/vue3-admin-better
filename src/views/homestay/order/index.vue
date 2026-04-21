@@ -248,37 +248,40 @@
       v-model="detailDialogVisible"
       title="订单详情"
       width="800px"
+      class="detail-dialog"
     >
-      <el-descriptions :column="2" border>
-        <el-descriptions-item label="订单号">{{ detailOrder.orderNo }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="getStatusType(detailOrder.status)">
-            {{ detailOrder.status }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="客户姓名">{{ detailOrder.customerName }}</el-descriptions-item>
-        <el-descriptions-item label="联系电话">{{ detailOrder.customerPhone }}</el-descriptions-item>
-        <el-descriptions-item label="房型">{{ detailOrder.roomType }}</el-descriptions-item>
-        <el-descriptions-item label="房间号">{{ detailOrder.roomNumber }}</el-descriptions-item>
-        <el-descriptions-item label="入住日期">{{ detailOrder.checkInDate }}</el-descriptions-item>
-        <el-descriptions-item label="退房日期">{{ detailOrder.checkOutDate }}</el-descriptions-item>
-        <el-descriptions-item label="入住人数">{{ detailOrder.adults }}成人{{ detailOrder.children > 0 ? `/${detailOrder.children}儿童` : '' }}</el-descriptions-item>
-        <el-descriptions-item label="入住天数">{{ detailOrder.nights }}晚</el-descriptions-item>
-        <el-descriptions-item label="单价">¥{{ detailOrder.basePrice }}/晚</el-descriptions-item>
-        <el-descriptions-item label="总金额">
-          <span class="detail-price">¥{{ detailOrder.totalPrice }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="支付方式">{{ detailOrder.payMethod }}</el-descriptions-item>
-        <el-descriptions-item label="订单来源">{{ detailOrder.source }}</el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ detailOrder.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="确认时间">{{ detailOrder.confirmTime || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="入住时间">{{ detailOrder.checkInTime || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="退房时间">{{ detailOrder.checkOutTime || '-' }}</el-descriptions-item>
-      </el-descriptions>
+      <div class="dialog-content-wrapper">
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="订单号">{{ detailOrder.orderNo }}</el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <el-tag :type="getStatusType(detailOrder.status)">
+              {{ detailOrder.status }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="客户姓名">{{ detailOrder.customerName }}</el-descriptions-item>
+          <el-descriptions-item label="联系电话">{{ detailOrder.customerPhone }}</el-descriptions-item>
+          <el-descriptions-item label="房型">{{ detailOrder.roomType }}</el-descriptions-item>
+          <el-descriptions-item label="房间号">{{ detailOrder.roomNumber }}</el-descriptions-item>
+          <el-descriptions-item label="入住日期">{{ detailOrder.checkInDate }}</el-descriptions-item>
+          <el-descriptions-item label="退房日期">{{ detailOrder.checkOutDate }}</el-descriptions-item>
+          <el-descriptions-item label="入住人数">{{ detailOrder.adults }}成人{{ detailOrder.children > 0 ? `/${detailOrder.children}儿童` : '' }}</el-descriptions-item>
+          <el-descriptions-item label="入住天数">{{ detailOrder.nights }}晚</el-descriptions-item>
+          <el-descriptions-item label="单价">¥{{ detailOrder.basePrice }}/晚</el-descriptions-item>
+          <el-descriptions-item label="总金额">
+            <span class="detail-price">¥{{ detailOrder.totalPrice }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="支付方式">{{ detailOrder.payMethod }}</el-descriptions-item>
+          <el-descriptions-item label="订单来源">{{ detailOrder.source }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detailOrder.createTime }}</el-descriptions-item>
+          <el-descriptions-item label="确认时间">{{ detailOrder.confirmTime || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="入住时间">{{ detailOrder.checkInTime || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="退房时间">{{ detailOrder.checkOutTime || '-' }}</el-descriptions-item>
+        </el-descriptions>
 
-      <el-divider>备注</el-divider>
-      <div class="remark-detail">
-        {{ detailOrder.remark || '无' }}
+        <el-divider style="margin: 20px 0">备注</el-divider>
+        <div class="remark-detail">
+          {{ detailOrder.remark || '无' }}
+        </div>
       </div>
     </el-dialog>
 
@@ -858,6 +861,17 @@ export default {
     line-height: 1.8;
     color: #666;
     padding: 10px 0;
+  }
+
+  .dialog-content-wrapper {
+    padding-top: 10px;
+  }
+}
+
+:deep(.detail-dialog) {
+  .el-dialog__body {
+    padding-top: 20px !important;
+    padding-bottom: 20px;
   }
 }
 </style>
