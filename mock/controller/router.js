@@ -76,7 +76,7 @@ const data = [
       },
       {
         path: "customer",
-        name: "Customer",
+        name: "HomestayCustomer",
         component: "@/views/homestay/customer/index",
         meta: {
           title: "客户管理",
