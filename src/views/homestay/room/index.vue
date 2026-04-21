@@ -288,7 +288,7 @@
         <el-divider style="margin: 20px 0">房间信息</el-divider>
 
         <div class="info-section">
-          <el-descriptions :column="4" border>
+          <el-descriptions :column="2" border>
             <el-descriptions-item label="房间号">{{ detailRoom.roomNumber }}</el-descriptions-item>
             <el-descriptions-item label="房型">{{ detailRoom.roomType }}</el-descriptions-item>
             <el-descriptions-item label="楼层">{{ detailRoom.floor }}楼</el-descriptions-item>
