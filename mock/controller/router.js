@@ -84,6 +84,26 @@ const data = [
           permissions: ["admin"],
         },
       },
+      {
+        path: "priceStrategy",
+        name: "PriceStrategy",
+        component: "@/views/homestay/priceStrategy/index",
+        meta: {
+          title: "价格管理",
+          icon: "money-cny-circle-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "statistics",
+        name: "Statistics",
+        component: "@/views/homestay/statistics/index",
+        meta: {
+          title: "数据统计",
+          icon: "bar-chart-2-fill",
+          permissions: ["admin"],
+        },
+      },
     ],
   },
   {

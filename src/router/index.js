@@ -138,6 +138,26 @@ export const asyncRoutes = [
           permissions: ["admin"],
         },
       },
+      {
+        path: "priceStrategy",
+        name: "PriceStrategy",
+        component: () => import("@/views/homestay/priceStrategy/index.vue"),
+        meta: {
+          title: "价格管理",
+          icon: "money-cny-circle-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "statistics",
+        name: "Statistics",
+        component: () => import("@/views/homestay/statistics/index.vue"),
+        meta: {
+          title: "数据统计",
+          icon: "bar-chart-2-fill",
+          permissions: ["admin"],
+        },
+      },
     ],
   },
 

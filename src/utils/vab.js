@@ -134,8 +134,10 @@ export const faToElIcon = (icon) => {
     "file-list-2-fill": "List",
     "list-check": "Grid",
     "calendar-fill": "Calendar",
-    "door-open-fill": "Door",
+    "door-open-fill": "Edit",
     "user-3-fill": "User",
+    "money-cny-circle-fill": "Money",
+    "bar-chart-2-fill": "TrendCharts",
 
     // 默认情况
     default: "More",
