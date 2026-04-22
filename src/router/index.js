@@ -150,7 +150,7 @@ export const asyncRoutes = [
       },
       {
         path: "statistics",
-        name: "Statistics",
+        name: "HomestayStatistics",
         component: () => import("@/views/homestay/statistics/index.vue"),
         meta: {
           title: "数据统计",

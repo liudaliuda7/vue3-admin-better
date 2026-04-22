@@ -96,7 +96,7 @@ const data = [
       },
       {
         path: "statistics",
-        name: "Statistics",
+        name: "HomestayStatistics",
         component: "@/views/homestay/statistics/index",
         meta: {
           title: "数据统计",
