@@ -1,296 +1,143 @@
 <template>
-  <div class="index-container">
-    <el-row :gutter="20">
-      <el-col :lg="24" :md="24" :sm="24" :xl="24" :xs="24">
-        <el-alert v-if="noticeList">
-          <div
-            style="display: flex; align-items: center; justify-content: center"
-          >
-            <a
-              href="https://github.com/zxwk1998/vue-admin-better"
-              target="_blank"
-            >
-              <img
-                src="https://img.shields.io/github/stars/zxwk1998/vue-admin-better?style=flat-square&label=Stars&logo=github"
-                style="margin-right: 10px"
-              />
-            </a>
-            <p v-html="noticeList.notice"></p>
-          </div>
-        </el-alert>
-      </el-col>
-      <el-col
-        v-for="(item, index) in iconList"
-        :key="index"
-        :lg="6"
-        :md="6"
-        :sm="6"
-        :xl="3"
-        :xs="12"
-      >
-        <el-card class="icon-card" shadow="never">
-          <div class="icon-container" @click="handleIconClick(item)">
-            <div class="icon-header">
-              <div class="icon-wrapper" :style="{ background: item.color }">
+  <div class="dashboard-container">
+    <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-col :lg="6" :md="6" :sm="12" :xl="6" :xs="24" v-for="(stat, index) in todayStatsList" :key="index">
+        <el-card class="stat-card" shadow="never">
+          <div class="stat-content">
+            <div class="stat-icon-wrapper" :style="{ background: stat.color }">
+              <el-icon :size="28" style="color: #fff">
+                <component :is="stat.icon" />
+              </el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-title">{{ stat.title }}</div>
+              <div class="stat-value">{{ stat.value }}</div>
+              <div class="stat-growth" :class="stat.growth >= 0 ? 'growth-up' : 'growth-down'">
                 <el-icon>
-                  <component :is="getIconComponent(item.icon)" />
+                  <component :is="stat.growth >= 0 ? 'ArrowUp' : 'ArrowDown'" />
                 </el-icon>
-              </div>
-              <div class="icon-title">{{ item.title }}</div>
-            </div>
-            <div class="icon-content">
-              <div class="icon-description">
-                {{ getIconDescription(item.title) }}
-              </div>
-            </div>
-            <div class="icon-footer">
-              <div class="icon-stats">
-                <div class="stat-item">
-                  <el-icon><View /></el-icon>
-                  <span>{{ getRandomViews() }}</span>
-                </div>
-                <div class="stat-item">
-                  <el-icon><Heart /></el-icon>
-                  <span>{{ getRandomLikes() }}</span>
-                </div>
+                <span>{{ Math.abs(stat.growth) }}%</span>
+                <span class="growth-label">较昨日</span>
               </div>
             </div>
           </div>
         </el-card>
       </el-col>
-      <el-col :lg="6" :md="12" :sm="24" :xl="6" :xs="24">
-        <el-card shadow="never">
+    </el-row>
+
+    <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-col :lg="6" :md="6" :sm="12" :xl="6" :xs="24" v-for="item in quickAccessList" :key="item.id">
+        <el-card class="quick-card" shadow="never" @click="handleQuickAccess(item)">
+          <div class="quick-content">
+            <div class="quick-icon-wrapper" :style="{ background: item.color }">
+              <el-icon :size="28" style="color: #fff">
+                <component :is="getIconComponent(item.icon)" />
+              </el-icon>
+            </div>
+            <div class="quick-info">
+              <div class="quick-title">{{ item.title }}</div>
+              <div class="quick-desc">{{ item.description }}</div>
+            </div>
+            <div class="quick-arrow">
+              <el-icon size="18" style="color: #c0c4cc">
+                <ArrowRight />
+              </el-icon>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-col :lg="16" :md="16" :sm="24" :xl="16" :xs="24">
+        <el-card shadow="never" class="chart-card">
           <template #header>
-            <span>访问量</span>
-          </template>
-          <div class="chart-container">
             <div class="chart-header">
-              <div class="chart-title">
-                <span>今日访问趋势</span>
-              </div>
-              <div class="chart-stats">
-                <div class="stat-item">
-                  <div class="stat-value">{{ config1.endVal }}</div>
-                  <div class="stat-label">总访问量</div>
-                </div>
-              </div>
+              <span class="chart-title">收入趋势</span>
+              <span class="chart-subtitle">近7天收入趋势</span>
             </div>
-            <div class="chart-content">
-              <vab-chart autoresize :option="fwl" />
-            </div>
-            <div class="chart-footer">
-              <div class="trend-info">
-                <div class="trend-item">
-                  <el-icon class="trend-up"><ArrowUp /></el-icon>
-                  <span class="trend-text">较昨日增长 12.5%</span>
-                </div>
-                <div class="trend-item">
-                  <el-icon class="trend-icon"><User /></el-icon>
-                  <span class="trend-text">活跃用户 2.3K</span>
-                </div>
-              </div>
-            </div>
+          </template>
+          <div class="chart-content">
+            <vab-chart autoresize :option="revenueTrendOption" />
           </div>
         </el-card>
       </el-col>
-      <el-col :lg="6" :md="12" :sm="24" :xl="6" :xs="24">
-        <el-card shadow="never">
+      <el-col :lg="8" :md="8" :sm="24" :xl="8" :xs="24">
+        <el-card shadow="never" class="chart-card">
           <template #header>
-            <span>授权数</span>
-          </template>
-          <div class="chart-container">
             <div class="chart-header">
-              <div class="chart-title">
-                <span>授权统计</span>
-              </div>
-              <div class="chart-stats">
-                <div class="stat-item">
-                  <div class="stat-value">{{ config2.endVal }}</div>
-                  <div class="stat-label">总授权数</div>
-                </div>
-              </div>
+              <span class="chart-title">房型占比</span>
+              <span class="chart-subtitle">各房型订单占比</span>
             </div>
-            <div class="chart-content">
-              <vab-chart autoresize :option="sqs" />
-            </div>
-            <div class="chart-footer">
-              <div class="trend-info">
-                <div class="trend-item">
-                  <el-icon class="trend-up"><ArrowUp /></el-icon>
-                  <span class="trend-text">较昨日增长 8.3%</span>
-                </div>
-                <div class="trend-item">
-                  <el-icon class="trend-icon"><Clock /></el-icon>
-                  <span class="trend-text">今日新增 156</span>
-                </div>
-              </div>
-            </div>
+          </template>
+          <div class="chart-content">
+            <vab-chart autoresize :option="roomTypeOption" />
           </div>
         </el-card>
       </el-col>
-      <el-col :lg="6" :md="12" :sm="24" :xl="6" :xs="24">
-        <el-card shadow="never">
+    </el-row>
+
+    <el-row :gutter="20">
+      <el-col :lg="12" :md="12" :sm="24" :xl="12" :xs="24">
+        <el-card shadow="never" class="table-card">
           <template #header>
-            <span>用户活跃度</span>
+            <div class="table-header">
+              <span class="table-title">今日订单</span>
+              <el-tag type="primary" size="small">{{ orderList.length }}条</el-tag>
+            </div>
           </template>
-          <div class="chart-container">
-            <div class="chart-header">
-              <div class="chart-title">
-                <span>用户活跃统计</span>
-              </div>
-              <div class="chart-stats">
-                <div class="stat-item">
-                  <div class="stat-value">{{ config3.endVal }}</div>
-                  <div class="stat-label">活跃用户</div>
-                </div>
-              </div>
-            </div>
-            <div class="chart-content">
-              <vab-chart autoresize :option="userActivity" />
-            </div>
-            <div class="chart-footer">
-              <div class="trend-info">
-                <div class="trend-item">
-                  <el-icon class="trend-up"><ArrowUp /></el-icon>
-                  <span class="trend-text">较昨日增长 15.2%</span>
-                </div>
-                <div class="trend-item">
-                  <el-icon class="trend-icon"><Clock /></el-icon>
-                  <span class="trend-text">在线时长 2.5h</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <el-table :data="orderList" style="width: 100%" stripe max-height="300">
+            <el-table-column prop="orderNo" label="订单号" width="150">
+              <template #default="{ row }">
+                <span class="order-no">{{ row.orderNo }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="customerName" label="客户" width="90" />
+            <el-table-column prop="roomTypeName" label="房型" width="90">
+              <template #default="{ row }">
+                <el-tag size="small" type="info">{{ row.roomTypeName }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="totalAmount" label="金额" width="100">
+              <template #default="{ row }">
+                <span class="amount-text">¥{{ row.totalAmount }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="statusName" label="状态" width="90">
+              <template #default="{ row }">
+                <el-tag :type="getOrderStatusType(row.status)" size="small">
+                  {{ row.statusName }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
         </el-card>
       </el-col>
-      <el-col :lg="6" :md="12" :sm="24" :xl="6" :xs="24">
-        <el-card shadow="never">
+      <el-col :lg="12" :md="12" :sm="24" :xl="12" :xs="24">
+        <el-card shadow="never" class="table-card">
           <template #header>
-            <span>系统性能</span>
+            <div class="table-header">
+              <span class="table-title">今日入住</span>
+              <el-tag type="success" size="small">{{ checkInList.length }}条</el-tag>
+            </div>
           </template>
-          <div class="chart-container">
-            <div class="chart-header">
-              <div class="chart-title">
-                <span>性能监控</span>
-              </div>
-              <div class="chart-stats">
-                <div class="stat-item">
-                  <div class="stat-value">98.5%</div>
-                  <div class="stat-label">系统可用性</div>
-                </div>
-              </div>
-            </div>
-            <div class="chart-content">
-              <vab-chart autoresize :option="systemPerformance" />
-            </div>
-            <div class="chart-footer">
-              <div class="trend-info">
-                <div class="trend-item">
-                  <el-icon class="trend-up"><CheckCircle /></el-icon>
-                  <span class="trend-text">运行正常</span>
-                </div>
-                <div class="trend-item">
-                  <el-icon class="trend-icon"><Monitor /></el-icon>
-                  <span class="trend-text">响应时间 120ms</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </el-card>
-      </el-col>
-
-      <el-col :lg="24" :md="24" :sm="24" :xl="24" :xs="24">
-        <el-card class="card" shadow="never">
-          <div slot="header">
-            <span>依赖信息</span>
-            <!-- <div style="float: right">部署时间:{{ updateTime }}</div> -->
-          </div>
-          <!-- rspack -->
-          <div class="rspack-info">
-            <div class="rspack-item">
-              <div class="rspack-name">Rspack版本</div>
-              <div class="rspack-version">{{ devDependencies["rspack"] }}</div>
-            </div>
-          </div>
-
-          <div class="dependency-content">
-            <div class="dependency-grid">
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Vue版本</div>
-                  <div class="dependency-version">
-                    {{ dependencies["vue"] }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Vuex版本</div>
-                  <div class="dependency-version">
-                    {{ dependencies["vuex"] }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Vue Router</div>
-                  <div class="dependency-version">
-                    {{ dependencies["vue-router"] }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Element Plus</div>
-                  <div class="dependency-version">
-                    {{ dependencies["element-plus"] }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Axios版本</div>
-                  <div class="dependency-version">
-                    {{ dependencies["axios"] }}
-                  </div>
-                </div>
-              </div>
-
-              <div class="dependency-item">
-                <div class="dependency-info">
-                  <div class="dependency-name">Sass版本</div>
-                  <div class="dependency-version">
-                    {{ devDependencies["sass"] }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="system-info">
-              <div class="info-header">
-                <vab-icon :icon="['fas', 'info-circle']" />
-                <span>系统信息</span>
-              </div>
-              <div class="info-content">
-                <div class="info-item">
-                  <span class="info-label">构建时间:</span>
-                  <span class="info-value">{{ updateTime || "未知" }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">运行环境:</span>
-                  <span class="info-value">{{ nodeEnv }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="info-label">用户代理:</span>
-                  <span class="info-value">{{ userAgent }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <el-table :data="checkInList" style="width: 100%" stripe max-height="300">
+            <el-table-column prop="roomNo" label="房间号" width="90">
+              <template #default="{ row }">
+                <span class="room-no">{{ row.roomNo }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="customerName" label="客户" width="90" />
+            <el-table-column prop="phone" label="手机号" width="120" />
+            <el-table-column prop="checkInDate" label="入住日期" width="110" />
+            <el-table-column prop="statusName" label="状态" width="90">
+              <template #default="{ row }">
+                <el-tag :type="getCheckInStatusType(row.status)" size="small">
+                  {{ row.statusName }}
+                </el-tag>
+              </template>
+            </el-table-column>
+          </el-table>
         </el-card>
       </el-col>
     </el-row>
@@ -299,1301 +146,575 @@
 
 <script>
 import VabChart from "@/plugins/echarts";
-import { dependencies, devDependencies } from "../../../package.json";
-import { getNoticeList } from "@/api/notice";
-import { random } from "lodash-es";
 import {
-  View,
-  ArrowUp,
+  getStatisticsOverview,
+  getRevenueTrend,
+  getRoomTypeDistribution,
+} from "@/api/statistics";
+import { getOrderList } from "@/api/order";
+import { getCheckInList } from "@/api/checkIn";
+import {
+  Document,
+  Checked,
   User,
-  Clock,
-  Monitor,
-  Bell,
-  Reading,
-  Present,
-  Mug,
-  Grid,
-  VideoPlay,
-  More,
-  Promotion,
-  Picture,
+  Money,
+  ArrowUp,
+  ArrowDown,
+  ArrowRight,
 } from "@element-plus/icons-vue";
+import { faToElIcon } from "@/utils/vab";
 
 export default {
-  name: "Index",
+  name: "Dashboard",
   components: {
     VabChart,
-    View,
-    ArrowUp,
+    Document,
+    Checked,
     User,
-    Clock,
-    Monitor,
-    Bell,
-    Reading,
-    Present,
-    Mug,
-    Grid,
-    VideoPlay,
-    More,
-    Promotion,
-    Picture,
+    Money,
+    ArrowUp,
+    ArrowDown,
+    ArrowRight,
   },
   data() {
     return {
-      timer: 0,
-      updateTime: process.env.VUE_APP_UPDATE_TIME,
-      nodeEnv: process.env.NODE_ENV,
-      dependencies: dependencies,
-      devDependencies: devDependencies,
-      config1: {
-        startVal: 0,
-        endVal: random(20000, 60000),
-        decimals: 0,
-        prefix: "",
-        suffix: "",
-        separator: ",",
-        duration: 8000,
-      },
-      config2: {
-        startVal: 0,
-        endVal: random(1000, 20000),
-        decimals: 0,
-        prefix: "",
-        suffix: "",
-        separator: ",",
-        duration: 8000,
-      },
-      config3: {
-        startVal: 0,
-        endVal: random(1000, 20000),
-        decimals: 0,
-        prefix: "",
-        suffix: "",
-        separator: ",",
-        duration: 8000,
-      },
-
-      //访问量
-      fwl: {
-        color: ["#409EFF", "#8B5CF6", "#A855F7", "#C084FC", "#E879F9"],
-        backgroundColor: "transparent",
-        grid: {
-          top: "15%",
-          left: "3%",
-          right: "4%",
-          bottom: "15%",
-          containLabel: true,
-        },
-        xAxis: [
-          {
-            type: "category",
-            boundaryGap: false,
-            data: [],
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              lineStyle: {
-                color: "#E4E7ED",
-              },
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-          },
-        ],
-        yAxis: [
-          {
-            type: "value",
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              show: false,
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-            splitLine: {
-              lineStyle: {
-                color: "#F5F7FA",
-                type: "dashed",
-              },
-            },
-          },
-        ],
-        series: [
-          {
-            name: "访问量",
-            type: "line",
-            data: [],
-            smooth: true,
-            symbol: "circle",
-            symbolSize: 6,
-            lineStyle: {
-              width: 3,
-              color: {
-                type: "linear",
-                x: 0,
-                y: 0,
-                x2: 0,
-                y2: 1,
-                colorStops: [
-                  { offset: 0, color: "#409EFF" },
-                  { offset: 1, color: "#8B5CF6" },
-                ],
-              },
-            },
-            itemStyle: {
-              color: "#409EFF",
-              borderWidth: 2,
-              borderColor: "#fff",
-            },
-            areaStyle: {
-              color: {
-                type: "linear",
-                x: 0,
-                y: 0,
-                x2: 0,
-                y2: 1,
-                colorStops: [
-                  { offset: 0, color: "rgba(64, 158, 255, 0.3)" },
-                  { offset: 1, color: "rgba(139, 92, 246, 0.1)" },
-                ],
-              },
-            },
-          },
-        ],
-      },
-      //授权数
-      sqs: {
-        color: ["#409EFF", "#8B5CF6", "#A855F7", "#C084FC", "#E879F9"],
-        backgroundColor: "transparent",
-        grid: {
-          top: "15%",
-          left: "3%",
-          right: "4%",
-          bottom: "15%",
-          containLabel: true,
-        },
-        xAxis: [
-          {
-            type: "category",
-            data: ["0时", "4时", "8时", "12时", "16时", "20时", "24时"],
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              lineStyle: {
-                color: "#E4E7ED",
-              },
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-          },
-        ],
-        yAxis: [
-          {
-            type: "value",
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              show: false,
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-            splitLine: {
-              lineStyle: {
-                color: "#F5F7FA",
-                type: "dashed",
-              },
-            },
-          },
-        ],
-        series: [
-          {
-            name: "授权数",
-            type: "bar",
-            barWidth: "60%",
-            data: [10, 52, 20, 33, 39, 33, 22],
-            itemStyle: {
-              color: {
-                type: "linear",
-                x: 0,
-                y: 0,
-                x2: 0,
-                y2: 1,
-                colorStops: [
-                  { offset: 0, color: "#409EFF" },
-                  { offset: 1, color: "#8B5CF6" },
-                ],
-              },
-              borderRadius: [6, 6, 0, 0],
-              shadowColor: "rgba(64, 158, 255, 0.3)",
-              shadowBlur: 10,
-              shadowOffsetX: 0,
-              shadowOffsetY: 5,
-            },
-            emphasis: {
-              itemStyle: {
-                color: {
-                  type: "linear",
-                  x: 0,
-                  y: 0,
-                  x2: 0,
-                  y2: 1,
-                  colorStops: [
-                  { offset: 0, color: "#409EFF" },
-                  { offset: 1, color: "#7C3AED" },
-                ],
-                },
-                shadowBlur: 15,
-                shadowColor: "rgba(64, 158, 255, 0.5)"
-              },
-            },
-          },
-        ],
-      },
-
-      //用户活跃度
-      userActivity: {
-        color: ["#409EFF", "#8B5CF6", "#A855F7", "#C084FC", "#E879F9"],
-        backgroundColor: "transparent",
-        grid: {
-          top: "15%",
-          left: "3%",
-          right: "4%",
-          bottom: "15%",
-          containLabel: true,
-        },
-        xAxis: [
-          {
-            type: "category",
-            data: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              lineStyle: {
-                color: "#E4E7ED",
-              },
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-          },
-        ],
-        yAxis: [
-          {
-            type: "value",
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              show: false,
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-            splitLine: {
-              lineStyle: {
-                color: "#F5F7FA",
-                type: "dashed",
-              },
-            },
-          },
-        ],
-        series: [
-          {
-            name: "活跃用户",
-            type: "line",
-            data: [1200, 1350, 1100, 1400, 1600, 1800, 1500],
-            smooth: true,
-            symbol: "circle",
-            symbolSize: 6,
-            lineStyle: {
-              width: 3,
-              color: "#409EFF",
-            },
-            itemStyle: {
-              color: "#409EFF",
-              borderWidth: 2,
-              borderColor: "#fff",
-            },
-            areaStyle: {
-              color: {
-                type: "linear",
-                x: 0,
-                y: 0,
-                x2: 0,
-                y2: 1,
-                colorStops: [
-                  { offset: 0, color: "rgba(103, 122, 228, 0.3)" },
-                  { offset: 1, color: "rgba(103, 122, 228, 0.1)" },
-                ],
-              },
-            },
-          },
-        ],
-      },
-
-      //系统性能
-      systemPerformance: {
-        color: ["#409EFF", "#8B5CF6", "#A855F7", "#C084FC"],
-        backgroundColor: "transparent",
-        grid: {
-          top: "15%",
-          left: "3%",
-          right: "4%",
-          bottom: "15%",
-          containLabel: true,
-        },
-        xAxis: [
-          {
-            type: "category",
-            data: ["CPU", "内存", "磁盘", "网络"],
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              lineStyle: {
-                color: "#E4E7ED",
-              },
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-            },
-          },
-        ],
-        yAxis: [
-          {
-            type: "value",
-            max: 100,
-            axisTick: {
-              show: false,
-            },
-            axisLine: {
-              show: false,
-            },
-            axisLabel: {
-              color: "#909399",
-              fontSize: 11,
-              formatter: "{value}%",
-            },
-            splitLine: {
-              lineStyle: {
-                color: "#F5F7FA",
-                type: "dashed",
-              },
-            },
-          },
-        ],
-        series: [
-          {
-            name: "使用率",
-            type: "bar",
-            data: [45, 62, 38, 28],
-            barWidth: "50%",
-            itemStyle: {
-              color: function (params) {
-                const colors = ["#409EFF", "#8B5CF6", "#A855F7", "#C084FC"];
-                return colors[params.dataIndex];
-              },
-              borderRadius: [4, 4, 0, 0],
-            },
-            label: {
-              show: true,
-              position: "top",
-              formatter: "{c}%",
-              color: "#2c3e50",
-              fontSize: 12,
-            },
-          },
-        ],
-      },
-
-      //更新日志
-      reverse: true,
-      activities: [],
-      noticeList: [],
-      //其他信息
-      userAgent: navigator.userAgent,
-      //卡片图标
-      iconList: [
+      loading: false,
+      overview: {},
+      revenueTrend: [],
+      roomTypeDistribution: [],
+      orderList: [],
+      checkInList: [],
+      quickAccessList: [
         {
-          icon: "video",
-          title: "视频播放器",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#ffc069",
+          id: 1,
+          title: "房态日历",
+          description: "查看和管理房态",
+          icon: "calendar-fill",
+          color: "linear-gradient(135deg, #8b7355 0%, #a08060 100%)",
+          path: "/homestay/roomCalendar",
         },
         {
-          icon: "table",
-          title: "表格",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#5cdbd3",
+          id: 2,
+          title: "入住管理",
+          description: "办理入住/退房",
+          icon: "door-open-fill",
+          color: "linear-gradient(135deg, #67c23a 0%, #85ce61 100%)",
+          path: "/homestay/checkIn",
         },
         {
-          icon: "laptop-code",
-          title: "源码",
-          link: "https://github.com/zxwk1998/vue-admin-better",
-          color: "#b37feb",
+          id: 3,
+          title: "订单管理",
+          description: "查看和管理订单",
+          icon: "receipt-fill",
+          color: "linear-gradient(135deg, #409eff 0%, #66b1ff 100%)",
+          path: "/homestay/order",
         },
         {
-          icon: "book",
-          title: "书籍",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#69c0ff",
-        },
-        {
-          icon: "bullhorn",
-          title: "公告",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#ff85c0",
-        },
-        {
-          icon: "gift",
-          title: "礼物",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#ffd666",
-        },
-
-        {
-          icon: "balance-scale-left",
-          title: "公平的世界",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#ff9c6e",
-        },
-        {
-          icon: "coffee",
-          title: "休息一下",
-          link: "https://vuejs-core.cn/shop-vite",
-          color: "#95de64",
+          id: 4,
+          title: "客户管理",
+          description: "客户信息查询",
+          icon: "user-3-fill",
+          color: "linear-gradient(135deg, #e6a23c 0%, #ebb563 100%)",
+          path: "/homestay/customer",
         },
       ],
     };
   },
+  computed: {
+    todayStatsList() {
+      const totalRevenue = this.overview.totalRevenue || 0;
+      const occupancyRate = this.overview.occupancyRate || 0;
+      const totalOrders = this.overview.totalOrders || 0;
+      const totalCustomers = (this.overview.newCustomers || 0) + (this.overview.repeatCustomers || 0);
+
+      return [
+        {
+          title: "今日订单",
+          value: totalOrders,
+          growth: 12.5,
+          icon: "Document",
+          color: "linear-gradient(135deg, #8b7355 0%, #a08060 100%)",
+        },
+        {
+          title: "入住率",
+          value: `${occupancyRate}%`,
+          growth: 5.2,
+          icon: "Checked",
+          color: "linear-gradient(135deg, #67c23a 0%, #85ce61 100%)",
+        },
+        {
+          title: "总客户数",
+          value: totalCustomers,
+          growth: 8.3,
+          icon: "User",
+          color: "linear-gradient(135deg, #409eff 0%, #66b1ff 100%)",
+        },
+        {
+          title: "总收入",
+          value: `¥${this.formatMoney(totalRevenue)}`,
+          growth: 15.8,
+          icon: "Money",
+          color: "linear-gradient(135deg, #e6a23c 0%, #ebb563 100%)",
+        },
+      ];
+    },
+    revenueTrendOption() {
+      const dates = this.revenueTrend.map((item) => item.month);
+      const revenues = this.revenueTrend.map((item) => item.totalRevenue);
+      const orders = this.revenueTrend.map((item) => item.orderCount);
+
+      return {
+        tooltip: {
+          trigger: "axis",
+          axisPointer: {
+            type: "cross",
+          },
+          formatter: (params) => {
+            let result = params[0].name + "<br/>";
+            params.forEach((param) => {
+              if (param.seriesName === "收入") {
+                result += `${param.marker}${param.seriesName}: ¥${this.formatMoney(param.value)}<br/>`;
+              } else {
+                result += `${param.marker}${param.seriesName}: ${param.value}单<br/>`;
+              }
+            });
+            return result;
+          },
+        },
+        legend: {
+          data: ["收入", "订单数"],
+          top: 0,
+        },
+        grid: {
+          left: "3%",
+          right: "4%",
+          bottom: "3%",
+          containLabel: true,
+          top: 35,
+        },
+        xAxis: [
+          {
+            type: "category",
+            data: dates.length > 0 ? dates : ["1月", "2月", "3月", "4月", "5月", "6月", "7月"],
+            axisPointer: {
+              type: "shadow",
+            },
+            axisLine: {
+              lineStyle: {
+                color: "#E4E7ED",
+              },
+            },
+            axisLabel: {
+              color: "#909399",
+              fontSize: 12,
+            },
+          },
+        ],
+        yAxis: [
+          {
+            type: "value",
+            name: "收入",
+            axisLabel: {
+              color: "#909399",
+              fontSize: 11,
+              formatter: (value) => {
+                if (value >= 10000) {
+                  return (value / 10000).toFixed(0) + "w";
+                }
+                return value;
+              },
+            },
+            splitLine: {
+              lineStyle: {
+                color: "#F5F7FA",
+                type: "dashed",
+              },
+            },
+          },
+          {
+            type: "value",
+            name: "订单数",
+            axisLabel: {
+              color: "#909399",
+              fontSize: 11,
+            },
+            splitLine: {
+              show: false,
+            },
+          },
+        ],
+        series: [
+          {
+            name: "收入",
+            type: "line",
+            smooth: true,
+            data: revenues.length > 0 ? revenues : [12000, 25000, 18000, 32000, 28000, 45000, 38000],
+            lineStyle: {
+              color: "#8b7355",
+              width: 3,
+            },
+            itemStyle: {
+              color: "#8b7355",
+            },
+            areaStyle: {
+              color: {
+                type: "linear",
+                x: 0,
+                y: 0,
+                x2: 0,
+                y2: 1,
+                colorStops: [
+                  { offset: 0, color: "rgba(139, 115, 85, 0.3)" },
+                  { offset: 1, color: "rgba(139, 115, 85, 0.05)" },
+                ],
+              },
+            },
+          },
+          {
+            name: "订单数",
+            type: "line",
+            yAxisIndex: 1,
+            smooth: true,
+            data: orders.length > 0 ? orders : [8, 15, 12, 22, 18, 28, 25],
+            lineStyle: {
+              color: "#67c23a",
+              width: 2,
+            },
+            itemStyle: {
+              color: "#67c23a",
+            },
+          },
+        ],
+      };
+    },
+    roomTypeOption() {
+      const data = this.roomTypeDistribution.length > 0
+        ? this.roomTypeDistribution
+        : [
+            { name: "大床房", count: 25, ratio: 0.35 },
+            { name: "双床房", count: 20, ratio: 0.28 },
+            { name: "家庭套房", count: 12, ratio: 0.17 },
+            { name: "豪华套房", count: 8, ratio: 0.11 },
+            { name: "主题房", count: 7, ratio: 0.09 },
+          ];
+
+      const colors = ["#8b7355", "#d4c2a9", "#a08060", "#6b5a48", "#b09070"];
+
+      return {
+        tooltip: {
+          trigger: "item",
+          formatter: "{b}: {c}单 ({d}%)",
+        },
+        legend: {
+          type: "scroll",
+          orient: "vertical",
+          right: "3%",
+          top: "center",
+        },
+        series: [
+          {
+            name: "房型占比",
+            type: "pie",
+            radius: ["40%", "70%"],
+            center: ["35%", "50%"],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 8,
+              borderColor: "#fff",
+              borderWidth: 2,
+            },
+            label: {
+              show: false,
+              position: "center",
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: 16,
+                fontWeight: "bold",
+              },
+            },
+            labelLine: {
+              show: false,
+            },
+            data: data.map((item, index) => ({
+              name: item.name,
+              value: item.count || item.ratio * 100,
+              itemStyle: {
+                color: colors[index % colors.length],
+              },
+            })),
+          },
+        ],
+      };
+    },
+  },
   created() {
-    this.fetchData();
-    const now = new Date();
-    const oneDay = 3600 * 1000 * 24;
-    const date = [];
-    const data = [];
-
-    const addData = (shift) => {
-      const dateStr = [
-        now.getFullYear(),
-        now.getMonth() + 1,
-        now.getDate(),
-      ].join("/");
-      date.push(dateStr);
-      data.push(random(20000, 60000));
-
-      if (shift) {
-        date.shift();
-        data.shift();
-      }
-
-      now.setTime(now.getTime() + oneDay);
-    };
-
-    for (let i = 1; i < 6; i++) {
-      addData();
-    }
-    addData(true);
-    this.fwl.xAxis[0].data = date;
-    this.fwl.series[0].data = data;
-    this.timer = setInterval(() => {
-      addData(true);
-      this.fwl.xAxis[0].data = date;
-      this.fwl.series[0].data = data;
-    }, 3000);
-  },
-  beforeDestroy() {
-    clearInterval(this.timer);
-  },
-  mounted() {
-    let base = +new Date(2020, 1, 1);
-    let oneDay = 24 * 3600 * 1000;
-    let date = [];
-
-    let data = [random(20000, 60000)];
-    let now = new Date(base);
-
-    const addData = (shift) => {
-      now = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("/");
-      date.push(now);
-      data.push(random(20000, 60000));
-
-      if (shift) {
-        date.shift();
-        data.shift();
-      }
-
-      now = new Date(+new Date(now) + oneDay);
-    };
-
-    for (let i = 1; i < 6; i++) {
-      addData();
-    }
-    addData(true);
-    this.fwl.xAxis[0].data = date;
-    this.fwl.series[0].data = data;
-    this.timer = setInterval(() => {
-      addData(true);
-      this.fwl.xAxis[0].data = date;
-      this.fwl.series[0].data = data;
-    }, 3000);
+    this.loadData();
   },
   methods: {
-    handleClick(e) {
-      this.$baseMessage(`点击了${e.name},这里可以写跳转`);
-    },
-    handleZrClick() {},
-    handleChangeTheme() {
-      // 不再使用事件总线
-      // this.$baseEventBus.$emit('theme')
-      // 直接打开主题设置
-      this.drawerVisible = true;
-    },
-    async fetchData() {
+    async loadData() {
+      this.loading = true;
       try {
-        const res = await getNoticeList();
-        this.noticeList = res.data;
-      } catch (error) {
-        console.error("获取通知列表失败:", error);
-      }
-    },
-    handleIconClick(item) {
-      if (item.link) {
-        window.open(item.link, "_blank");
-      }
-    },
-    getIconDescription(title) {
-      const descriptions = {
-        视频播放器: "支持多种格式的视频播放",
-        表格: "功能强大的数据表格组件",
-        源码: "开源项目源码下载",
-        书籍: "技术文档和教程",
-        公告: "系统公告和通知",
-        礼物: "免费资源和福利",
-        公平的世界: "开源社区贡献",
-        休息一下: "放松心情，享受生活",
-      };
-      return descriptions[title] || "功能模块";
-    },
-    getRandomViews() {
-      return `${random(100, 999)}K`;
-    },
-    getRandomLikes() {
-      return `${random(10, 99)}K`;
-    },
-    // 将FontAwesome图标名称转换为Element Plus图标组件
-    getIconComponent(iconName) {
-      // 映射FontAwesome图标名称到Element Plus图标
-      const iconMap = {
-        video: "VideoPlay",
-        table: "Grid",
-        code: "Promotion",
-        book: "Reading",
-        bullhorn: "Bell",
-        gift: "Present",
-        coffee: "Mug",
-        eye: "View",
-        heart: "Heart",
-        "arrow-up": "ArrowUp",
-        users: "User",
-        clock: "Clock",
-        "check-circle": "CheckCircle",
-        server: "Monitor",
-        // 添加更多映射...
-      };
+        const [overviewRes, revenueRes, roomTypeRes, orderRes, checkInRes] = await Promise.all([
+          getStatisticsOverview(),
+          getRevenueTrend({ days: 7 }),
+          getRoomTypeDistribution({ type: "order" }),
+          getOrderList({ pageNum: 1, pageSize: 5 }),
+          getCheckInList({ pageNum: 1, pageSize: 5 }),
+        ]);
 
-      // 获取映射的组件名或使用默认图标
-      return iconMap[iconName] || "More";
+        if (overviewRes.code === 200) {
+          this.overview = overviewRes.data;
+        }
+        if (revenueRes.code === 200) {
+          this.revenueTrend = revenueRes.data.list || [];
+        }
+        if (roomTypeRes.code === 200) {
+          this.roomTypeDistribution = roomTypeRes.data.list || [];
+        }
+        if (orderRes.code === 200) {
+          this.orderList = orderRes.data.list || [];
+        }
+        if (checkInRes.code === 200) {
+          this.checkInList = checkInRes.data.list || [];
+        }
+      } catch (error) {
+        console.error("加载数据失败:", error);
+      } finally {
+        this.loading = false;
+      }
+    },
+    formatMoney(value) {
+      if (!value) return "0.00";
+      return Number(value).toLocaleString("zh-CN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    },
+    getOrderStatusType(status) {
+      const statusMap = {
+        0: "info",
+        1: "warning",
+        2: "primary",
+        3: "success",
+        4: "danger",
+        5: "info",
+      };
+      return statusMap[status] || "info";
+    },
+    getCheckInStatusType(status) {
+      const statusMap = {
+        0: "warning",
+        1: "primary",
+        2: "success",
+        3: "info",
+        4: "danger",
+      };
+      return statusMap[status] || "info";
+    },
+    handleQuickAccess(item) {
+      if (item.path) {
+        this.$router.push(item.path);
+      }
+    },
+    getIconComponent(iconName) {
+      return faToElIcon(iconName);
     },
   },
 };
 </script>
+
 <style lang="scss" scoped>
-.index-container {
+.dashboard-container {
   padding: 0 !important;
   margin: 0 !important;
   background: #f5f7f8 !important;
 
-  :deep() {
-    .el-alert {
-      padding: $base-padding;
-
-      &--info.is-light {
-        min-height: 82px;
-        padding: $base-padding;
-        margin-bottom: 15px;
-        color: #909399;
-        background-color: $base-color-white;
-        border: 1px solid #ebeef5;
-        font-size: 14px !important;
-        * {
-          font-size: 14px !important;
-        }
-      }
-    }
-
-    .el-card__body {
-      .echarts {
-        width: 100%;
-        height: 115px;
-      }
-    }
-  }
-
-  .card {
-    height: 600px;
-    display: flex;
-    flex-direction: column;
-
-    :deep() {
-      .el-card__body {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-
-        .echarts {
-          width: 100%;
-          height: 305px;
-        }
-      }
-    }
-
-    .dependency-content {
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-
-      .dependency-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 15px;
-        margin-bottom: 25px;
-        flex-shrink: 0;
-
-        .dependency-item {
-          display: flex;
-          align-items: center;
-          padding: 15px;
-          background: #f8f9fa;
-          border: 1px solid #e9ecef;
-          border-radius: 8px;
-          transition: all 0.3s ease;
-
-          &:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            background: #ffffff;
-          }
-
-          .dependency-info {
-            flex: 1;
-            text-align: center;
-
-            .dependency-name {
-              font-size: 0.9rem;
-              color: #6c757d;
-              margin-bottom: 6px;
-              font-weight: 500;
-            }
-
-            .dependency-version {
-              font-size: 1.1rem;
-              color: #2c3e50;
-              font-weight: 600;
-            }
-          }
-        }
-      }
-
-      .system-info {
-        background: #f8f9fa;
-        border: 1px solid #e9ecef;
-        border-radius: 8px;
-        padding: 20px;
-        flex-shrink: 0;
-
-        .info-header {
-          display: flex;
-          align-items: center;
-          margin-bottom: 15px;
-          padding-bottom: 10px;
-          border-bottom: 2px solid #dee2e6;
-
-          .vab-icon {
-            color: #409EFF;
-            margin-right: 3px;
-            font-size: 1.1rem;
-          }
-
-          span {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #2c3e50;
-          }
-        }
-
-        .info-content {
-          .info-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #f1f3f4;
-
-            &:last-child {
-              border-bottom: none;
-            }
-
-            .info-label {
-              color: #6c757d;
-              font-weight: 500;
-              font-size: 0.9rem;
-            }
-
-            .info-value {
-              color: #2c3e50;
-              font-weight: 600;
-              font-size: 0.9rem;
-              max-width: 60%;
-              text-align: right;
-              word-break: break-all;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .bottom {
-    padding-top: 20px;
-    margin-top: 5px;
-    color: #595959;
-    text-align: left;
-    border-top: 1px solid $base-border-color;
-  }
-
-  .table {
-    width: 100%;
-    color: #666;
-    border-collapse: collapse;
-    background-color: #fff;
-
-    td {
-      position: relative;
-      min-height: 20px;
-      padding: 9px 15px;
-      font-size: 14px;
-      line-height: 20px;
-      border: 1px solid #e6e6e6;
-
-      &:nth-child(odd) {
-        width: 20%;
-        text-align: right;
-        background-color: #f7f7f7;
-      }
-    }
-  }
-
-  .icon-panel {
-    height: 117px;
-    text-align: center;
-    cursor: pointer;
-
-    svg {
-      font-size: 40px;
-    }
-
-    p {
-      margin-top: 10px;
-    }
-  }
-
-  .bottom-btn {
-    button {
-      margin: 5px 10px 15px 0;
-    }
-  }
-
-  // 高级信息卡片样式
-  .advanced-info-card {
-    height: 600px;
+  .stat-card {
+    background: #ffffff;
+    border-radius: 8px;
     overflow: hidden;
 
-    .advanced-content {
-      height: 100%;
-      padding: 30px 25px;
-      background: #ffffff;
+    :deep(.el-card__body) {
+      padding: 20px;
+    }
+
+    .stat-content {
       display: flex;
-      flex-direction: column;
-      overflow-y: auto;
+      align-items: center;
+    }
 
-      .logo-section {
-        text-align: center;
-        margin-bottom: 30px;
-        flex-shrink: 0;
+    .stat-icon-wrapper {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
 
-        .logo-container {
-          position: relative;
-          display: inline-block;
-          margin-bottom: 20px;
+    .stat-info {
+      flex: 1;
 
-          .advanced-logo {
-            font-size: 120px;
-            position: relative;
-            z-index: 2;
-          }
-
-          .logo-glow {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 140px;
-            height: 140px;
-            background: radial-gradient(
-              circle,
-              rgba(64, 158, 255, 0.1) 0%,
-              transparent 70%
-            );
-            border-radius: 50%;
-            animation: pulse 2s ease-in-out infinite;
-          }
-        }
-
-        .project-title {
-          font-size: 2rem;
-          font-weight: 700;
-          color: #2c3e50;
-          margin: 0 0 10px 0;
-        }
-
-        .project-description {
-          color: #7f8c8d;
-          font-size: 1rem;
-          margin: 0;
-        }
+      .stat-title {
+        font-size: 14px;
+        color: #909399;
+        margin-bottom: 4px;
       }
 
-      .stats-section {
+      .stat-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: #303133;
+        margin-bottom: 6px;
+      }
+
+      .stat-growth {
         display: flex;
-        justify-content: space-around;
-        margin-bottom: 30px;
-        padding: 20px;
-        background: #f8f9fa;
-        flex-shrink: 0;
+        align-items: center;
+        font-size: 13px;
 
-        .stat-card {
-          text-align: center;
-          padding: 15px;
-          transition: all 0.3s ease;
-
-          .stat-icon {
-            width: 50px;
-            height: 50px;
-            background: linear-gradient(45deg, #409EFF, #8b5cf6);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 10px;
-            color: white;
-            font-size: 1.2rem;
-          }
-
-          .stat-info {
-            .stat-number {
-              font-size: 1.5rem;
-              font-weight: 700;
-              color: #2c3e50;
-              margin-bottom: 5px;
-            }
-
-            .stat-label {
-              font-size: 0.9rem;
-              color: #7f8c8d;
-            }
-          }
+        .el-icon {
+          margin-right: 4px;
         }
-      }
 
-      .action-section {
-        flex: 1;
-        overflow-y: auto;
+        &.growth-up {
+          color: #f56c6c;
+        }
 
-        .action-group {
-          margin-bottom: 25px;
+        &.growth-down {
+          color: #67c23a;
+        }
 
-          &:last-child {
-            margin-bottom: 0;
-          }
-
-          .action-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #2c3e50;
-            margin: 0 0 15px 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #ecf0f1;
-          }
-
-          .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-
-            .action-btn {
-              flex: 1;
-              min-width: 200px;
-              height: 45px;
-              border-radius: 10px;
-              font-weight: 600;
-              transition: all 0.3s ease;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 8px;
-
-              &:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-              }
-
-              &.primary-btn {
-                background: #409EFF;
-                border: none;
-                color: white;
-
-                &:hover {
-                  background: #5a67d8;
-                }
-              }
-
-              &.premium-btn {
-                background: linear-gradient(45deg, #f093fb, #f5576c);
-                border: none;
-                color: white;
-
-                &:hover {
-                  background: linear-gradient(45deg, #e085e7, #e54b5f);
-                }
-              }
-            }
-
-            .premium-card {
-              flex: 1;
-              min-width: 180px;
-              background: linear-gradient(135deg, #409EFF 0%, #8b5cf6 100%);
-              border-radius: 15px;
-              padding: 20px;
-              cursor: pointer;
-              transition: all 0.3s ease;
-              position: relative;
-              overflow: hidden;
-              color: white;
-              border: none;
-
-              &:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 10px 25px rgba(103, 122, 228, 0.3);
-              }
-
-              &.featured {
-                background: linear-gradient(135deg, #e6a23c 0%, #f56c6c 100%);
-
-                &:hover {
-                  box-shadow: 0 10px 25px rgba(230, 162, 60, 0.3);
-                }
-
-                .premium-badge {
-                  background: rgba(255, 255, 255, 0.2);
-                  color: #fff;
-                }
-              }
-
-              .premium-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 15px;
-
-                .premium-icon {
-                  font-size: 1.5rem;
-                  color: rgba(255, 255, 255, 0.9);
-                }
-
-                .premium-badge {
-                  background: rgba(255, 255, 255, 0.2);
-                  color: rgba(255, 255, 255, 0.9);
-                  padding: 4px 8px;
-                  border-radius: 12px;
-                  font-size: 0.7rem;
-                  font-weight: 600;
-                  letter-spacing: 0.5px;
-                }
-              }
-
-              .premium-content {
-                .premium-title {
-                  font-size: 1.1rem;
-                  font-weight: 700;
-                  margin-bottom: 8px;
-                  color: white;
-                }
-
-                .premium-price {
-                  font-size: 1.3rem;
-                  font-weight: 800;
-                  margin-bottom: 5px;
-                  color: white;
-                }
-              }
-            }
-          }
+        .growth-label {
+          color: #909399;
+          margin-left: 4px;
         }
       }
     }
   }
 
-  // 图表容器高级样式
-  .chart-container {
-    height: 200px;
-    display: flex;
-    flex-direction: column;
+  .quick-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    border-radius: 8px;
+
+    &:hover {
+      box-shadow: 0 4px 16px rgba(139, 115, 85, 0.15);
+      transform: translateY(-2px);
+    }
+
+    :deep(.el-card__body) {
+      padding: 18px 20px;
+    }
+
+    .quick-content {
+      display: flex;
+      align-items: center;
+    }
+
+    .quick-icon-wrapper {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+    }
+
+    .quick-info {
+      flex: 1;
+
+      .quick-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #303133;
+        margin-bottom: 4px;
+      }
+
+      .quick-desc {
+        font-size: 13px;
+        color: #909399;
+      }
+    }
+
+    .quick-arrow {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    &:hover .quick-arrow {
+      opacity: 1;
+    }
+  }
+
+  .chart-card {
+    background: #ffffff;
+    border-radius: 8px;
 
     .chart-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #f0f0f0;
-      flex-shrink: 0;
 
       .chart-title {
-        display: flex;
-        align-items: center;
-        font-size: 1rem;
+        font-size: 16px;
         font-weight: 600;
-        color: #2c3e50;
-
-        .vab-icon {
-            color: #409EFF;
-            margin-right: 3px;
-            font-size: 1.1rem;
-          }
+        color: #303133;
       }
 
-      .chart-stats {
-        .stat-item {
-          text-align: right;
-
-          .stat-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #2c3e50;
-            line-height: 1;
-          }
-
-          .stat-label {
-            font-size: 0.8rem;
-            color: #7f8c8d;
-            margin-top: 2px;
-          }
-        }
+      .chart-subtitle {
+        font-size: 13px;
+        color: #909399;
+        margin-left: 10px;
       }
+    }
+
+    :deep(.el-card__body) {
+      padding: 0 20px 20px;
     }
 
     .chart-content {
-      flex: 1;
-      margin-bottom: 15px;
-      min-height: 0;
+      height: 280px;
 
-      .echarts {
-        height: 100% !important;
-        min-height: 120px;
-      }
-    }
-
-    .chart-footer {
-      flex-shrink: 0;
-
-      .trend-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        .trend-item {
-          display: flex;
-          align-items: center;
-          font-size: 0.85rem;
-
-          .trend-up {
-            color: #8b5cf6;
-            margin-right: 3px;
-            font-size: 0.8rem;
-          }
-
-          .trend-icon {
-            color: #409EFF;
-            margin-right: 3px;
-            font-size: 0.8rem;
-          }
-
-          .trend-text {
-            color: #7f8c8d;
-          }
-        }
+      :deep(.echarts) {
+        width: 100%;
+        height: 100%;
       }
     }
   }
 
-  // 图表卡片固定高度
-  .el-card {
-    height: 280px;
-    display: flex;
-    flex-direction: column;
+  .table-card {
+    background: #ffffff;
+    border-radius: 8px;
 
-    :deep() {
-      .el-card__body {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-    }
-  }
-
-  // 高级信息卡片和依赖信息卡片不受影响
-  .advanced-info-card,
-  .card {
-    height: auto !important;
-  }
-
-  // 图标卡片高级样式
-  .icon-card {
-    height: 200px;
-    display: flex;
-    flex-direction: column;
-
-    .icon-container {
-      height: 100%;
+    .table-header {
       display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: all 0.3s ease;
+      align-items: center;
 
-      &:hover {
-        transform: translateY(-3px);
-      }
-
-      .icon-header {
-        text-align: center;
-        margin-bottom: 15px;
-        flex-shrink: 0;
-
-        .icon-wrapper {
-          width: 60px;
-          height: 60px;
-          border-radius: 15px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 auto 12px;
-          color: white;
-          font-size: 1.5rem;
-          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-          transition: all 0.3s ease;
-
-          &:hover {
-            transform: scale(1.1);
-          }
-        }
-
-        .icon-title {
-          font-size: 1rem;
-          font-weight: 600;
-          color: #2c3e50;
-          margin: 0;
-        }
-      }
-
-      .icon-content {
-        flex: 1;
-        margin-bottom: 15px;
-        min-height: 0;
-
-        .icon-description {
-          font-size: 0.85rem;
-          color: #7f8c8d;
-          text-align: center;
-          line-height: 1.4;
-          padding: 0 10px;
-          height: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      }
-
-      .icon-footer {
-        flex-shrink: 0;
-
-        .icon-stats {
-          display: flex;
-          justify-content: space-around;
-          align-items: center;
-          padding: 10px 0;
-          border-top: 1px solid #f0f0f0;
-
-          .stat-item {
-            display: flex;
-            align-items: center;
-            font-size: 0.8rem;
-            color: #7f8c8d;
-
-            .vab-icon {
-              margin-right: 3px;
-              font-size: 0.7rem;
-            }
-
-            span {
-              font-weight: 500;
-            }
-          }
-        }
+      .table-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #303133;
+        margin-right: 10px;
       }
     }
-  }
-}
 
-// 动画
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: translate(-50%, -50%) scale(1.1);
+    .order-no,
+    .room-no {
+      color: #409eff;
+      font-family: monospace;
+      font-weight: 500;
+    }
+
+    .amount-text {
+      color: #fa541c;
+      font-weight: 600;
+    }
   }
 }
 </style>
