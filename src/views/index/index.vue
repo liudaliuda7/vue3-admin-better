@@ -259,8 +259,8 @@ export default {
       ];
     },
     revenueTrendOption() {
-      const dates = this.revenueTrend.map((item) => item.month);
-      const revenues = this.revenueTrend.map((item) => item.totalRevenue);
+      const dates = this.revenueTrend.map((item) => item.monthName || item.month);
+      const revenues = this.revenueTrend.map((item) => item.revenue || item.totalRevenue);
       const orders = this.revenueTrend.map((item) => item.orderCount);
 
       return {
@@ -391,14 +391,20 @@ export default {
       const data = this.roomTypeDistribution.length > 0
         ? this.roomTypeDistribution
         : [
-            { name: "大床房", count: 25, ratio: 0.35 },
-            { name: "双床房", count: 20, ratio: 0.28 },
-            { name: "家庭套房", count: 12, ratio: 0.17 },
-            { name: "豪华套房", count: 8, ratio: 0.11 },
-            { name: "主题房", count: 7, ratio: 0.09 },
+            { name: "大床房", value: 25 },
+            { name: "双床房", value: 20 },
+            { name: "家庭套房", value: 15 },
+            { name: "豪华套房", value: 8 },
+            { name: "主题房", value: 12 },
           ];
 
-      const colors = ["#8b7355", "#d4c2a9", "#a08060", "#6b5a48", "#b09070"];
+      const colorMap = {
+        "大床房": "#8b7355",
+        "双床房": "#d4c2a9",
+        "家庭套房": "#a08060",
+        "豪华套房": "#6b5a48",
+        "主题房": "#b09070",
+      };
 
       return {
         tooltip: {
@@ -437,11 +443,11 @@ export default {
             labelLine: {
               show: false,
             },
-            data: data.map((item, index) => ({
+            data: data.map((item) => ({
               name: item.name,
-              value: item.count || item.ratio * 100,
+              value: item.value || item.count || item.ratio * 100,
               itemStyle: {
-                color: colors[index % colors.length],
+                color: colorMap[item.name] || "#8b7355",
               },
             })),
           },
