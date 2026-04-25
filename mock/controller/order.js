@@ -12,6 +12,8 @@ const statusMap = {
   '已取消': { color: '#f44336', value: 5 },
 }
 
+const statusHistoryList = {}
+
 for (let i = 0; i < count; i++) {
   const checkInDate = new Date()
   checkInDate.setDate(checkInDate.getDate() + Math.floor(Math.random() * 30) - 15)
@@ -169,7 +171,7 @@ module.exports = [
     url: '/order/confirm',
     type: 'post',
     response(config) {
-      const { id } = config.body || {}
+      const { id, confirmRemark, preAuthorized } = config.body || {}
       const index = orderList.findIndex(item => item.id === id)
       if (index === -1) {
         return {
@@ -177,12 +179,137 @@ module.exports = [
           msg: '订单不存在',
         }
       }
+
+      if (!statusHistoryList[id]) {
+        statusHistoryList[id] = []
+      }
+
+      statusHistoryList[id].push({
+        id: statusHistoryList[id].length + 1,
+        status: '已确认',
+        previousStatus: orderList[index].status,
+        operator: '管理员',
+        operateTime: mock('@datetime("yyyy-MM-dd HH:mm:ss")'),
+        remark: confirmRemark || '预订确认',
+        preAuthorized: preAuthorized || false,
+      })
+
       orderList[index].status = '已确认'
       orderList[index].confirmTime = mock('@datetime("yyyy-MM-dd HH:mm:ss")')
+      orderList[index].confirmRemark = confirmRemark
+      orderList[index].preAuthorized = preAuthorized || false
       return {
         code: 200,
         msg: '确认成功',
         data: orderList[index],
+      }
+    },
+  },
+  {
+    url: '/order/confirmDetail',
+    type: 'post',
+    response(config) {
+      const { id } = config.body || {}
+      const order = orderList.find(item => item.id === id)
+      if (!order) {
+        return {
+          code: 404,
+          msg: '订单不存在',
+          data: null,
+        }
+      }
+
+      const nights = order.nights || 1
+      const deposit = Math.floor(order.basePrice * 0.3)
+      const preAuthorization = order.totalPrice
+
+      return {
+        code: 200,
+        msg: 'success',
+        data: {
+          ...order,
+          deposit,
+          preAuthorization,
+          needPreAuthorize: true,
+          confirmDeadline: order.checkInDate,
+        },
+      }
+    },
+  },
+  {
+    url: '/order/statusHistory',
+    type: 'post',
+    response(config) {
+      const { id } = config.body || {}
+      const history = statusHistoryList[id] || []
+      return {
+        code: 200,
+        msg: 'success',
+        data: history,
+      }
+    },
+  },
+  {
+    url: '/order/upcomingReminders',
+    type: 'post',
+    response() {
+      const today = new Date()
+      const tomorrow = new Date(today)
+      tomorrow.setDate(tomorrow.getDate() + 1)
+      const todayStr = today.toISOString().split('T')[0]
+      const tomorrowStr = tomorrow.toISOString().split('T')[0]
+
+      const todayCheckIns = orderList.filter(o =>
+        o.checkInDate === todayStr && o.status === '已确认'
+      ).map(o => ({
+        id: o.id,
+        orderNo: o.orderNo,
+        customerName: o.customerName,
+        customerPhone: o.customerPhone,
+        roomType: o.roomType,
+        roomNumber: o.roomNumber,
+        checkInDate: o.checkInDate,
+        reminderType: 'today',
+        reminderMessage: `今日有客户入住：${o.customerName}，房间号：${o.roomNumber}`,
+      }))
+
+      const tomorrowCheckIns = orderList.filter(o =>
+        o.checkInDate === tomorrowStr && o.status === '已确认'
+      ).map(o => ({
+        id: o.id,
+        orderNo: o.orderNo,
+        customerName: o.customerName,
+        customerPhone: o.customerPhone,
+        roomType: o.roomType,
+        roomNumber: o.roomNumber,
+        checkInDate: o.checkInDate,
+        reminderType: 'tomorrow',
+        reminderMessage: `明日有客户入住：${o.customerName}，房间号：${o.roomNumber}`,
+      }))
+
+      const pendingOrders = orderList.filter(o =>
+        o.status === '待确认'
+      ).map(o => ({
+        id: o.id,
+        orderNo: o.orderNo,
+        customerName: o.customerName,
+        customerPhone: o.customerPhone,
+        roomType: o.roomType,
+        roomNumber: o.roomNumber,
+        checkInDate: o.checkInDate,
+        reminderType: 'pending',
+        reminderMessage: `订单待确认：${o.customerName}，订单号：${o.orderNo}`,
+      }))
+
+      return {
+        code: 200,
+        msg: 'success',
+        data: {
+          todayCheckIns,
+          tomorrowCheckIns,
+          pendingOrders,
+          total: todayCheckIns.length + tomorrowCheckIns.length + pendingOrders.length,
+        },
       }
     },
   },

@@ -92,3 +92,26 @@ export function getOrderStatistics() {
     method: "post",
   });
 }
+
+export function getOrderConfirmDetail(data) {
+  return request({
+    url: "/order/confirmDetail",
+    method: "post",
+    data,
+  });
+}
+
+export function getOrderStatusHistory(data) {
+  return request({
+    url: "/order/statusHistory",
+    method: "post",
+    data,
+  });
+}
+
+export function getUpcomingReminders() {
+  return request({
+    url: "/order/upcomingReminders",
+    method: "post",
+  });
+}

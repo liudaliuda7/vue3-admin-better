@@ -56,6 +56,22 @@
       </el-col>
     </el-row>
 
+    <!-- 预订提醒区域 -->
+    <div style="margin-bottom: 20px">
+      <el-button
+        type="warning"
+        :icon="Bell"
+        @click="showReminders"
+      >
+        <el-badge :value="reminders?.total || 0" :max="99" is-dot>
+          预订提醒
+        </el-badge>
+      </el-button>
+      <span v-if="reminders?.total > 0" style="margin-left: 10px; color: #e6a23c">
+        共有 {{ reminders.total }} 条待处理提醒
+      </span>
+    </div>
+
     <el-card shadow="never">
       <template #header>
         <div class="card-header">
@@ -186,12 +202,14 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" width="160" />
-        <el-table-column label="操作" width="280" fixed="right">
+        <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <el-button type="text" @click="viewDetail(row)">详情</el-button>
+            <el-button type="text" @click="viewStatusHistory(row)">历史</el-button>
             <el-button
               v-if="row.status === '待确认'"
               type="text"
+              class="text-primary"
               @click="handleConfirm(row)"
             >
               确认
@@ -282,6 +300,207 @@
         <div class="remark-detail">
           {{ detailOrder.remark || '无' }}
         </div>
+      </div>
+    </el-dialog>
+
+    <!-- 预订确认对话框 -->
+    <el-dialog
+      v-model="confirmDialogVisible"
+      title="预订确认"
+      width="700px"
+      destroy-on-close
+    >
+      <div v-if="confirmDetail" class="confirm-detail">
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="订单号">{{ confirmDetail.orderNo }}</el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <el-tag :type="getStatusType(confirmDetail.status)">
+              {{ confirmDetail.status }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="客户姓名">{{ confirmDetail.customerName }}</el-descriptions-item>
+          <el-descriptions-item label="联系电话">{{ confirmDetail.customerPhone }}</el-descriptions-item>
+          <el-descriptions-item label="房型">{{ confirmDetail.roomType }}</el-descriptions-item>
+          <el-descriptions-item label="房间号">{{ confirmDetail.roomNumber }}</el-descriptions-item>
+          <el-descriptions-item label="入住日期">{{ confirmDetail.checkInDate }}</el-descriptions-item>
+          <el-descriptions-item label="退房日期">{{ confirmDetail.checkOutDate }}</el-descriptions-item>
+          <el-descriptions-item label="入住天数">{{ confirmDetail.nights }}晚</el-descriptions-item>
+          <el-descriptions-item label="入住人数">{{ confirmDetail.adults }}成人{{ confirmDetail.children > 0 ? `/${confirmDetail.children}儿童` : '' }}</el-descriptions-item>
+          <el-descriptions-item label="基础房价">¥{{ confirmDetail.basePrice }}/晚</el-descriptions-item>
+          <el-descriptions-item label="总金额">
+            <span class="detail-price">¥{{ confirmDetail.totalPrice }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <el-divider style="margin: 20px 0">预订确认信息</el-divider>
+
+        <el-row :gutter="20" style="margin-bottom: 20px">
+          <el-col :span="12">
+            <el-card shadow="never">
+              <template #header>
+                <span style="font-weight: bold">押金金额</span>
+              </template>
+              <div class="amount-info">
+                <span class="amount-value">¥{{ confirmDetail.deposit }}</span>
+                <span class="amount-label">（基础房价30%）</span>
+              </div>
+            </el-card>
+          </el-col>
+          <el-col :span="12">
+            <el-card shadow="never">
+              <template #header>
+                <span style="font-weight: bold">预授权金额</span>
+              </template>
+              <div class="amount-info">
+                <span class="amount-value">¥{{ confirmDetail.preAuthorization }}</span>
+                <span class="amount-label">（总房费全额）</span>
+              </div>
+            </el-card>
+          </el-col>
+        </el-row>
+
+        <el-form :model="confirmForm" label-width="100px">
+          <el-form-item label="是否预授权">
+            <el-radio-group v-model="confirmForm.preAuthorized">
+              <el-radio :value="true">已完成预授权</el-radio>
+              <el-radio :value="false">无需预授权</el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item label="确认备注">
+            <el-input
+              v-model="confirmForm.remark"
+              type="textarea"
+              :rows="2"
+              placeholder="请输入确认备注（可选）"
+            />
+          </el-form-item>
+        </el-form>
+
+        <el-alert
+          title="确认截止时间"
+          :type="confirmDetail.confirmDeadline < new Date().toISOString().split('T')[0] ? 'error' : 'warning'"
+          style="margin-top: 20px"
+          show-icon
+        >
+          <template #default>
+            请在 <strong>{{ confirmDetail.confirmDeadline }}</strong> 之前完成确认
+          </template>
+        </el-alert>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="confirmDialogVisible = false">取消</el-button>
+          <el-button type="primary" @click="submitConfirm">
+            <el-icon><Check /></el-icon>
+            确认预订
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 状态历史记录对话框 -->
+    <el-dialog
+      v-model="historyDialogVisible"
+      title="订单状态历史"
+      width="600px"
+      destroy-on-close
+    >
+      <el-timeline v-if="statusHistory.length > 0">
+        <el-timeline-item
+          v-for="(item, index) in statusHistory"
+          :key="item.id"
+          :type="getStatusType(item.status)"
+          :timestamp="item.operateTime"
+          placement="top"
+        >
+          <el-card>
+            <h4 style="margin-bottom: 10px">
+              <el-tag :type="getStatusType(item.status)">{{ item.status }}</el-tag>
+            </h4>
+            <p style="margin: 5px 0">
+              <span style="color: #909399">操作人：</span>{{ item.operator }}
+            </p>
+            <p v-if="item.remark" style="margin: 5px 0">
+              <span style="color: #909399">备注：</span>{{ item.remark }}
+            </p>
+            <p v-if="item.preAuthorized !== undefined" style="margin: 5px 0">
+              <span style="color: #909399">预授权：</span>
+              <el-tag :type="item.preAuthorized ? 'success' : 'info'">
+                {{ item.preAuthorized ? '已完成' : '未授权' }}
+              </el-tag>
+            </p>
+          </el-card>
+        </el-timeline-item>
+      </el-timeline>
+      <el-empty v-else description="暂无状态变更记录" />
+    </el-dialog>
+
+    <!-- 预订提醒弹窗 -->
+    <el-dialog
+      v-model="reminderDialogVisible"
+      title="预订提醒"
+      width="700px"
+      destroy-on-close
+    >
+      <div v-if="reminders">
+        <el-alert
+          v-if="reminders.total > 0"
+          :title="`共有 ${reminders.total} 条待处理提醒`"
+          type="warning"
+          show-icon
+          style="margin-bottom: 20px"
+        />
+
+        <!-- 今日入住提醒 -->
+        <div v-if="reminders.todayCheckIns && reminders.todayCheckIns.length > 0">
+          <el-divider content-position="left">
+            <span style="color: #67c23a"><el-icon><Bell /></el-icon> 今日入住提醒</span>
+          </el-divider>
+          <el-table :data="reminders.todayCheckIns" stripe size="small">
+            <el-table-column prop="orderNo" label="订单号" width="160" />
+            <el-table-column prop="customerName" label="客户姓名" width="100" />
+            <el-table-column prop="roomType" label="房型" width="100" />
+            <el-table-column prop="roomNumber" label="房间号" width="80" />
+            <el-table-column prop="customerPhone" label="联系电话" width="120" />
+          </el-table>
+        </div>
+
+        <!-- 明日入住提醒 -->
+        <div v-if="reminders.tomorrowCheckIns && reminders.tomorrowCheckIns.length > 0">
+          <el-divider content-position="left">
+            <span style="color: #409eff"><el-icon><Clock /></el-icon> 明日入住提醒</span>
+          </el-divider>
+          <el-table :data="reminders.tomorrowCheckIns" stripe size="small">
+            <el-table-column prop="orderNo" label="订单号" width="160" />
+            <el-table-column prop="customerName" label="客户姓名" width="100" />
+            <el-table-column prop="roomType" label="房型" width="100" />
+            <el-table-column prop="roomNumber" label="房间号" width="80" />
+            <el-table-column prop="customerPhone" label="联系电话" width="120" />
+          </el-table>
+        </div>
+
+        <!-- 待确认订单提醒 -->
+        <div v-if="reminders.pendingOrders && reminders.pendingOrders.length > 0">
+          <el-divider content-position="left">
+            <span style="color: #e6a23c"><el-icon><Warning /></el-icon> 待确认订单</span>
+          </el-divider>
+          <el-table :data="reminders.pendingOrders" stripe size="small">
+            <el-table-column prop="orderNo" label="订单号" width="160" />
+            <el-table-column prop="customerName" label="客户姓名" width="100" />
+            <el-table-column prop="roomType" label="房型" width="100" />
+            <el-table-column prop="roomNumber" label="房间号" width="80" />
+            <el-table-column prop="customerPhone" label="联系电话" width="120" />
+            <el-table-column label="操作" width="100">
+              <template #default="{ row }">
+                <el-button type="text" @click="quickConfirmFromReminder(row)">
+                  去确认
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <el-empty v-if="reminders.total === 0" description="暂无预订提醒" />
       </div>
     </el-dialog>
 
@@ -421,7 +640,7 @@
 </template>
 
 <script>
-import { Search, Plus, Document, User, Checked, Money } from "@element-plus/icons-vue";
+import { Search, Plus, Document, User, Checked, Check, Money, Bell, Clock, Warning } from "@element-plus/icons-vue";
 import {
   getOrderList,
   addOrder,
@@ -433,6 +652,9 @@ import {
   getOrderStatusList,
   getOrderSourceList,
   getOrderStatistics,
+  getOrderConfirmDetail,
+  getOrderStatusHistory,
+  getUpcomingReminders,
 } from "@/api/order";
 import { getRoomList } from "@/api/room";
 import { getAllRoomTypes } from "@/api/roomType";
@@ -445,7 +667,11 @@ export default {
     Document,
     User,
     Checked,
+    Check,
     Money,
+    Bell,
+    Clock,
+    Warning,
   },
   data() {
     return {
@@ -476,7 +702,18 @@ export default {
       },
       detailDialogVisible: false,
       addDialogVisible: false,
+      confirmDialogVisible: false,
+      historyDialogVisible: false,
+      reminderDialogVisible: false,
       detailOrder: {},
+      confirmDetail: null,
+      statusHistory: [],
+      reminders: null,
+      currentConfirmId: null,
+      confirmForm: {
+        preAuthorized: true,
+        remark: '',
+      },
       orderForm: {
         customerName: "",
         customerPhone: "",
@@ -516,6 +753,7 @@ export default {
     this.getAvailableRooms();
     this.fetchStatistics();
     this.fetchList();
+    this.fetchReminders();
   },
   methods: {
     async fetchList() {
@@ -650,26 +888,71 @@ export default {
     },
     async handleConfirm(row) {
       try {
-        await this.$confirm(
-          `确定要确认订单号为 "${row.orderNo}" 的订单吗？`,
-          "提示",
-          {
-            confirmButtonText: "确定",
-            cancelButtonText: "取消",
-            type: "warning",
-          }
-        );
-        const res = await confirmOrder({ id: row.id });
+        this.currentConfirmId = row.id;
+        this.confirmForm = {
+          preAuthorized: true,
+          remark: '',
+        };
+
+        const res = await getOrderConfirmDetail({ id: row.id });
+        if (res.code === 200) {
+          this.confirmDetail = res.data;
+          this.confirmDialogVisible = true;
+        }
+      } catch (error) {
+        console.error("获取确认详情失败:", error);
+        this.$message.error("获取订单详情失败");
+      }
+    },
+    async submitConfirm() {
+      try {
+        const res = await confirmOrder({
+          id: this.currentConfirmId,
+          confirmRemark: this.confirmForm.remark,
+          preAuthorized: this.confirmForm.preAuthorized,
+        });
         if (res.code === 200) {
           this.$message.success("确认成功");
+          this.confirmDialogVisible = false;
           this.fetchList();
           this.fetchStatistics();
+          this.fetchReminders();
         }
       } catch (error) {
         if (error !== "cancel") {
           this.$message.error("确认失败");
         }
       }
+    },
+    async viewStatusHistory(row) {
+      try {
+        const res = await getOrderStatusHistory({ id: row.id });
+        if (res.code === 200) {
+          this.statusHistory = res.data;
+          this.historyDialogVisible = true;
+        }
+      } catch (error) {
+        console.error("获取状态历史失败:", error);
+        this.$message.error("获取状态历史失败");
+      }
+    },
+    async fetchReminders() {
+      try {
+        const res = await getUpcomingReminders();
+        if (res.code === 200) {
+          this.reminders = res.data;
+        }
+      } catch (error) {
+        console.error("获取提醒失败:", error);
+      }
+    },
+    async showReminders() {
+      await this.fetchReminders();
+      this.reminderDialogVisible = true;
+    },
+    quickConfirmFromReminder(row) {
+      this.reminderDialogVisible = false;
+      this.handleConfirm(row);
     },
     async handleCheckIn(row) {
       try {
@@ -873,5 +1156,27 @@ export default {
     padding-top: 20px !important;
     padding-bottom: 20px;
   }
+}
+
+.confirm-detail {
+  .amount-info {
+    text-align: center;
+
+    .amount-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fa541c;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      color: #909399;
+      margin-left: 5px;
+    }
+  }
+}
+
+.text-primary {
+  color: #409eff !important;
 }
 </style>
