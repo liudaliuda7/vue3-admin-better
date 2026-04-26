@@ -48,7 +48,7 @@
           </template>
 
           <el-row :gutter="20">
-            <el-col :span="6">
+            <el-col :span="4">
               <div class="stat-card">
                 <div class="stat-icon revenue-icon">
                   <el-icon><Money /></el-icon>
@@ -59,7 +59,7 @@
                 </div>
               </div>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <div class="stat-card">
                 <div class="stat-icon occupancy-icon">
                   <el-icon><TrendCharts /></el-icon>
@@ -70,7 +70,7 @@
                 </div>
               </div>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <div class="stat-card">
                 <div class="stat-icon order-icon">
                   <el-icon><Document /></el-icon>
@@ -81,7 +81,7 @@
                 </div>
               </div>
             </el-col>
-            <el-col :span="6">
+            <el-col :span="4">
               <div class="stat-card">
                 <div class="stat-icon customer-icon">
                   <el-icon><User /></el-icon>
@@ -89,6 +89,28 @@
                 <div class="stat-info">
                   <div class="stat-value">{{ overview.newCustomers + overview.repeatCustomers }}</div>
                   <div class="stat-label">总客户数</div>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="4">
+              <div class="stat-card">
+                <div class="stat-icon refund-icon">
+                  <el-icon><RefreshLeft /></el-icon>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-value">¥{{ formatMoney(financeOverview.totalRefunds) }}</div>
+                  <div class="stat-label">总退款金额</div>
+                </div>
+              </div>
+            </el-col>
+            <el-col :span="4">
+              <div class="stat-card">
+                <div class="stat-icon pending-icon">
+                  <el-icon><Clock /></el-icon>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-value">{{ financeOverview.pendingAuditCount }}</div>
+                  <div class="stat-label">待审核退款</div>
                 </div>
               </div>
             </el-col>
@@ -109,15 +131,23 @@
       <el-col :span="8">
         <el-card shadow="never">
           <template #header>
+            <span class="chart-title">支付方式分布（环形图）</span>
+          </template>
+          <div ref="paymentChartRef" class="chart-container"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" style="margin-bottom: 20px">
+      <el-col :span="8">
+        <el-card shadow="never">
+          <template #header>
             <span class="chart-title">房型占比（饼图）</span>
           </template>
           <div ref="distributionChartRef" class="chart-container"></div>
         </el-card>
       </el-col>
-    </el-row>
-
-    <el-row :gutter="20">
-      <el-col :span="24">
+      <el-col :span="16">
         <el-card shadow="never">
           <template #header>
             <span class="chart-title">月度统计（柱状图）</span>
@@ -127,7 +157,7 @@
       </el-col>
     </el-row>
 
-    <el-row :gutter="20" style="margin-top: 20px">
+    <el-row :gutter="20">
       <el-col :span="24">
         <el-card shadow="never">
           <template #header>
@@ -162,11 +192,35 @@
         </el-card>
       </el-col>
     </el-row>
+
+    <el-row :gutter="20" style="margin-top: 20px">
+      <el-col :span="24">
+        <el-card shadow="never">
+          <template #header>
+            <span class="chart-title">支付方式统计明细</span>
+          </template>
+          <el-table :data="paymentDistribution" style="width: 100%" stripe>
+            <el-table-column prop="name" label="支付方式" width="200" />
+            <el-table-column prop="count" label="交易笔数" width="150" />
+            <el-table-column prop="value" label="交易金额" width="200">
+              <template #default="{ row }">
+                <span class="revenue-text">¥{{ formatMoney(row.value) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="percent" label="占比" width="300">
+              <template #default="{ row }">
+                <el-progress :percentage="row.percent" :stroke-width="20" />
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-card>
+      </el-col>
+    </el-row>
   </div>
 </template>
 
 <script>
-import { Search, Money, TrendCharts, Document, User } from "@element-plus/icons-vue";
+import { Search, Money, TrendCharts, Document, User, RefreshLeft, Clock } from "@element-plus/icons-vue";
 import * as echarts from "echarts";
 import {
   getStatisticsOverview,
@@ -175,6 +229,10 @@ import {
   getMonthlyStats,
   getStatisticsRoomTypeList,
 } from "@/api/statistics";
+import {
+  getFinanceOverview,
+  getPaymentMethodDistribution,
+} from "@/api/finance";
 
 export default {
   name: "Statistics",
@@ -184,6 +242,8 @@ export default {
     TrendCharts,
     Document,
     User,
+    RefreshLeft,
+    Clock,
   },
   data() {
     return {
@@ -207,12 +267,19 @@ export default {
         repeatCustomers: 0,
         vipCustomers: 0,
       },
+      financeOverview: {
+        totalRefunds: 0,
+        refundCount: 0,
+        pendingAuditCount: 0,
+      },
       revenueTrend: [],
       roomTypeDistribution: [],
       monthlyStats: [],
+      paymentDistribution: [],
       revenueChart: null,
       distributionChart: null,
       monthlyChart: null,
+      paymentChart: null,
     };
   },
   mounted() {
@@ -228,6 +295,9 @@ export default {
     }
     if (this.monthlyChart) {
       this.monthlyChart.dispose();
+    }
+    if (this.paymentChart) {
+      this.paymentChart.dispose();
     }
   },
   methods: {
@@ -250,9 +320,11 @@ export default {
       try {
         await Promise.all([
           this.loadOverview(),
+          this.loadFinanceOverview(),
           this.loadRevenueTrend(),
           this.loadRoomTypeDistribution(),
           this.loadMonthlyStats(),
+          this.loadPaymentDistribution(),
         ]);
       } catch (error) {
         console.error("加载数据失败:", error);
@@ -271,6 +343,39 @@ export default {
         }
       } catch (error) {
         console.error("获取概览数据失败:", error);
+      }
+    },
+    async loadFinanceOverview() {
+      try {
+        const res = await getFinanceOverview({
+          year: this.filterForm.year,
+          month: new Date().getMonth() + 1,
+        });
+        if (res.code === 200) {
+          this.financeOverview = {
+            totalRefunds: res.data.totalRefunds,
+            refundCount: res.data.refundCount,
+            pendingAuditCount: res.data.pendingAuditCount,
+          };
+        }
+      } catch (error) {
+        console.error("获取财务概览数据失败:", error);
+      }
+    },
+    async loadPaymentDistribution() {
+      try {
+        const res = await getPaymentMethodDistribution({
+          year: this.filterForm.year,
+          month: new Date().getMonth() + 1,
+        });
+        if (res.code === 200) {
+          this.paymentDistribution = res.data;
+          this.$nextTick(() => {
+            this.renderPaymentChart();
+          });
+        }
+      } catch (error) {
+        console.error("获取支付方式分布失败:", error);
       }
     },
     async loadRevenueTrend() {
@@ -495,6 +600,71 @@ export default {
         this.distributionChart.resize();
       });
     },
+    renderPaymentChart() {
+      if (!this.$refs.paymentChartRef) return;
+
+      if (this.paymentChart) {
+        this.paymentChart.dispose();
+      }
+
+      this.paymentChart = echarts.init(this.$refs.paymentChartRef);
+
+      const colors = ["#8b7355", "#1dbf73", "#108ee9", "#f5222d"];
+
+      const option = {
+        tooltip: {
+          trigger: "item",
+          formatter: "{b}: ¥{c} ({d}%)",
+        },
+        legend: {
+          type: "scroll",
+          orient: "vertical",
+          right: "5%",
+          top: "center",
+        },
+        series: [
+          {
+            name: "支付方式",
+            type: "pie",
+            radius: ["40%", "70%"],
+            center: ["35%", "50%"],
+            avoidLabelOverlap: false,
+            itemStyle: {
+              borderRadius: 8,
+              borderColor: "#fff",
+              borderWidth: 2,
+            },
+            label: {
+              show: false,
+              position: "center",
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: 16,
+                fontWeight: "bold",
+              },
+            },
+            labelLine: {
+              show: false,
+            },
+            data: this.paymentDistribution.map((item, index) => ({
+              name: item.name,
+              value: item.value,
+              itemStyle: {
+                color: colors[index % colors.length],
+              },
+            })),
+          },
+        ],
+      };
+
+      this.paymentChart.setOption(option);
+
+      window.addEventListener("resize", () => {
+        this.paymentChart.resize();
+      });
+    },
     renderMonthlyChart() {
       if (!this.$refs.monthlyChartRef) return;
 
@@ -615,6 +785,14 @@ export default {
 
       &.customer-icon {
         background: linear-gradient(135deg, #e6a23c 0%, #ebb563 100%);
+      }
+
+      &.refund-icon {
+        background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
+      }
+
+      &.pending-icon {
+        background: linear-gradient(135deg, #909399 0%, #b4b7bf 100%);
       }
     }
 
