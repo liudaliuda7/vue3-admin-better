@@ -58,7 +58,12 @@
 
     <!-- 预订提醒区域 -->
     <div style="margin-bottom: 20px">
-      <el-badge :value="reminders?.total || 0" :max="99" v-if="reminders?.total > 0">
+      <el-badge
+        class="pulse-badge"
+        :value="reminders?.total || 0"
+        :max="99"
+        v-if="reminders?.total > 0"
+      >
         <el-button
           type="warning"
           :icon="Bell"
@@ -1258,5 +1263,34 @@ export default {
 
 .text-primary {
   color: #409eff !important;
+}
+
+/* 呼吸动画角标 */
+.pulse-badge {
+  :deep(.el-badge__content) {
+    animation: pulse-scale 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse-scale {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+}
+
+/* el-divider样式 */
+:deep(.el-divider) {
+  .el-divider__text.is-left {
+    padding-left: 0;
+  }
 }
 </style>
