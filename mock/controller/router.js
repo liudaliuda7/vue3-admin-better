@@ -95,6 +95,26 @@ const data = [
         },
       },
       {
+        path: "dailyReport",
+        name: "DailyReport",
+        component: "@/views/homestay/dailyReport/index",
+        meta: {
+          title: "日结报表",
+          icon: "table-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "refund",
+        name: "Refund",
+        component: "@/views/homestay/refund/index",
+        meta: {
+          title: "退款管理",
+          icon: "refund",
+          permissions: ["admin"],
+        },
+      },
+      {
         path: "statistics",
         name: "HomestayStatistics",
         component: "@/views/homestay/statistics/index",

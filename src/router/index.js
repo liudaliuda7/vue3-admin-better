@@ -149,6 +149,26 @@ export const asyncRoutes = [
         },
       },
       {
+        path: "dailyReport",
+        name: "DailyReport",
+        component: () => import("@/views/homestay/dailyReport/index.vue"),
+        meta: {
+          title: "日结报表",
+          icon: "table-fill",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "refund",
+        name: "Refund",
+        component: () => import("@/views/homestay/refund/index.vue"),
+        meta: {
+          title: "退款管理",
+          icon: "refund",
+          permissions: ["admin"],
+        },
+      },
+      {
         path: "statistics",
         name: "HomestayStatistics",
         component: () => import("@/views/homestay/statistics/index.vue"),

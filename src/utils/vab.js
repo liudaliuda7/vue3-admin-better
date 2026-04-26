@@ -138,6 +138,8 @@ export const faToElIcon = (icon) => {
     "user-3-fill": "User",
     "money-cny-circle-fill": "Money",
     "bar-chart-2-fill": "TrendCharts",
+    "table-fill": "Grid",
+    "refund": "RefreshLeft",
 
     // 默认情况
     default: "More",
