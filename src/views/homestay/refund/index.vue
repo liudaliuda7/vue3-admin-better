@@ -170,39 +170,92 @@
       destroy-on-close
     >
       <div v-if="detailRefund" class="detail-content">
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="退款单号">{{ detailRefund.refundNo }}</el-descriptions-item>
-          <el-descriptions-item label="关联订单">{{ detailRefund.orderNo }}</el-descriptions-item>
-          <el-descriptions-item label="客户姓名">{{ detailRefund.customerName }}</el-descriptions-item>
-          <el-descriptions-item label="房型">{{ detailRefund.roomType }}</el-descriptions-item>
-          <el-descriptions-item label="房间号">{{ detailRefund.roomNumber }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(detailRefund.status)">
-              {{ detailRefund.status }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="原金额">
-            ¥{{ formatMoney(detailRefund.originalAmount) }}
-          </el-descriptions-item>
-          <el-descriptions-item label="退款金额">
-            <span class="refund-text">¥{{ formatMoney(detailRefund.refundAmount) }}</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="退款比例">{{ detailRefund.refundPercent }}%</el-descriptions-item>
-          <el-descriptions-item label="申请时间">{{ detailRefund.applyTime }}</el-descriptions-item>
-        </el-descriptions>
+        <!-- 基本信息卡片 -->
+        <el-card shadow="never" style="margin-bottom: 20px">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><InfoFilled /></el-icon>
+              <span>基本信息</span>
+            </div>
+          </template>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="退款单号">
+              <span class="highlight-text">{{ detailRefund.refundNo }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="关联订单">{{ detailRefund.orderNo }}</el-descriptions-item>
+            <el-descriptions-item label="客户姓名">{{ detailRefund.customerName }}</el-descriptions-item>
+            <el-descriptions-item label="房型">{{ detailRefund.roomType }}</el-descriptions-item>
+            <el-descriptions-item label="房间号">{{ detailRefund.roomNumber }}</el-descriptions-item>
+            <el-descriptions-item label="申请时间">{{ detailRefund.applyTime }}</el-descriptions-item>
+          </el-descriptions>
+        </el-card>
 
-        <el-divider content-position="left" style="margin: 20px 0">退款原因</el-divider>
-        <el-alert :title="detailRefund.refundReason" type="info" show-icon />
+        <!-- 退款详情卡片 -->
+        <el-card shadow="never" style="margin-bottom: 20px">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><Money /></el-icon>
+              <span>退款详情</span>
+            </div>
+          </template>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="状态">
+              <el-tag :type="getStatusType(detailRefund.status)" size="large">
+                {{ detailRefund.status }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="退款比例">{{ detailRefund.refundPercent }}%</el-descriptions-item>
+            <el-descriptions-item label="原金额">
+              ¥{{ formatMoney(detailRefund.originalAmount) }}
+            </el-descriptions-item>
+            <el-descriptions-item label="退款金额">
+              <span class="refund-text">¥{{ formatMoney(detailRefund.refundAmount) }}</span>
+            </el-descriptions-item>
+          </el-descriptions>
 
-        <el-divider content-position="left" style="margin: 20px 0">审核信息</el-divider>
-        <el-descriptions v-if="detailRefund.auditTime" :column="2" border>
-          <el-descriptions-item label="审核人">{{ detailRefund.auditBy || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="审核时间">{{ detailRefund.auditTime || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="审核备注" :span="2">
-            {{ detailRefund.auditRemark || '-' }}
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-empty v-else description="暂无审核信息" :image-size="60" />
+          <div class="refund-reason-section">
+            <div class="section-label">退款原因</div>
+            <div v-if="detailRefund.reason" class="refund-reason-content">
+              <el-icon class="reason-icon"><InfoFilled /></el-icon>
+              <span>{{ detailRefund.reason }}</span>
+            </div>
+            <el-empty v-else description="暂无退款原因" :image-size="60" />
+          </div>
+        </el-card>
+
+        <!-- 审核流程卡片 -->
+        <el-card shadow="never">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><Clock /></el-icon>
+              <span>审核流程</span>
+            </div>
+          </template>
+          <div v-if="getAuditTimeline().length > 0" class="audit-timeline">
+            <el-timeline>
+              <el-timeline-item
+                v-for="(item, index) in getAuditTimeline()"
+                :key="index"
+                :timestamp="item.time"
+                :type="item.type"
+                :icon="item.icon"
+                placement="top"
+              >
+                <el-card shadow="never" :body-style="{ padding: '12px' }">
+                  <h4>{{ item.title }}</h4>
+                  <p v-if="item.person">审核人：{{ item.person }}</p>
+                  <p v-if="item.remark">审核备注：{{ item.remark }}</p>
+                </el-card>
+              </el-timeline-item>
+            </el-timeline>
+          </div>
+          <el-empty v-else description="暂无审核信息" :image-size="60">
+            <template #description>
+              <p>暂无审核信息</p>
+              <p style="font-size: 12px; color: #909399; margin-top: 8px">该退款订单尚未进行审核操作</p>
+            </template>
+          </el-empty>
+        </el-card>
       </div>
     </el-dialog>
 
@@ -248,7 +301,7 @@
 </template>
 
 <script>
-import { Search, Money, Document, Clock } from "@element-plus/icons-vue";
+import { Search, Money, Document, Clock, InfoFilled, Check, Close } from "@element-plus/icons-vue";
 import {
   getRefundList,
   getRefundDetail,
@@ -263,6 +316,9 @@ export default {
     Money,
     Document,
     Clock,
+    InfoFilled,
+    Check,
+    Close,
   },
   data() {
     return {
@@ -312,6 +368,34 @@ export default {
         "已退款": "success",
       };
       return typeMap[status] || "info";
+    },
+    getAuditTimeline() {
+      const timeline = [];
+      const refund = this.detailRefund;
+      
+      if (!refund) return timeline;
+
+      timeline.push({
+        time: refund.applyTime,
+        title: "申请退款",
+        type: "primary",
+        icon: null,
+        person: null,
+        remark: null,
+      });
+
+      if (refund.status !== "待审核" && refund.auditTime) {
+        timeline.push({
+          time: refund.auditTime,
+          title: refund.status === "已同意" ? "审核同意" : "审核拒绝",
+          type: refund.status === "已同意" ? "success" : "danger",
+          icon: null,
+          person: refund.auditBy || null,
+          remark: refund.auditRemark || null,
+        });
+      }
+
+      return timeline;
     },
     async loadOverview() {
       try {
@@ -516,6 +600,86 @@ export default {
         font-size: 24px;
         font-weight: bold;
         color: #f56c6c;
+      }
+    }
+  }
+
+  .detail-content {
+    .card-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      color: #303133;
+
+      .el-icon {
+        color: #409eff;
+      }
+    }
+
+    .highlight-text {
+      color: #303133;
+      font-weight: bold;
+    }
+
+    .refund-reason-section {
+      margin-top: 20px;
+
+      .section-label {
+        font-size: 14px;
+        font-weight: bold;
+        color: #606266;
+        margin-bottom: 12px;
+        padding-left: 8px;
+        border-left: 3px solid #409eff;
+      }
+
+      .refund-reason-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px 16px;
+        background: #ecf5ff;
+        border-radius: 4px;
+        border: 1px solid #b3d8ff;
+
+        .reason-icon {
+          color: #409eff;
+          margin-top: 2px;
+        }
+
+        span {
+          color: #409eff;
+          line-height: 1.6;
+        }
+      }
+    }
+
+    .audit-timeline {
+      padding: 0 10px;
+
+      .el-timeline-item h4 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        font-weight: bold;
+        color: #303133;
+      }
+
+      .el-timeline-item p {
+        margin: 4px 0;
+        font-size: 13px;
+        color: #606266;
+      }
+
+      :deep(.el-timeline-item__timestamp) {
+        font-size: 12px;
+        color: #909399;
+      }
+
+      :deep(.el-timeline-item__wrapper) {
+        background: #fafafa;
+        border-radius: 4px;
+        margin-left: 10px;
       }
     }
   }

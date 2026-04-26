@@ -167,114 +167,128 @@
       destroy-on-close
     >
       <div v-if="detailReport" class="detail-content">
-        <el-descriptions :column="4" border>
-          <el-descriptions-item label="日期">{{ detailReport.date }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <el-tag :type="detailReport.status === '已确认' ? 'success' : 'warning'">
-              {{ detailReport.status }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="确认人">{{ detailReport.confirmedBy || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="确认时间">{{ detailReport.confirmedTime || '-' }}</el-descriptions-item>
-        </el-descriptions>
+        <!-- 基本信息卡片 -->
+        <el-card shadow="never" style="margin-bottom: 20px">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><InfoFilled /></el-icon>
+              <span>基本信息</span>
+            </div>
+          </template>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="日期">
+              <span class="highlight-text">{{ detailReport.date }}</span>
+            </el-descriptions-item>
+            <el-descriptions-item label="状态">
+              <el-tag :type="detailReport.status === '已确认' ? 'success' : 'warning'" size="large">
+                {{ detailReport.status }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item label="确认人">
+              {{ detailReport.confirmedBy || '-' }}
+            </el-descriptions-item>
+            <el-descriptions-item label="确认时间">
+              {{ detailReport.confirmedTime || '-' }}
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-card>
 
-        <el-divider content-position="left" style="margin: 20px 0">营业收入汇总</el-divider>
-
-        <el-row :gutter="20" style="margin-bottom: 20px">
-          <el-col :span="6">
-            <el-card shadow="never">
-              <template #header>
-                <span style="font-weight: bold">总营业收入</span>
-              </template>
-              <div class="amount-info">
-                <span class="amount-value">¥{{ formatMoney(detailReport.totalRevenue) }}</span>
+        <!-- 营业收入汇总卡片 -->
+        <el-card shadow="never" style="margin-bottom: 20px">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><Money /></el-icon>
+              <span>营业收入汇总</span>
+            </div>
+          </template>
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <div class="summary-item">
+                <div class="summary-label">总营业收入</div>
+                <div class="summary-value revenue-text">
+                  ¥{{ formatMoney(detailReport.totalRevenue) }}
+                </div>
               </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="never">
-              <template #header>
-                <span style="font-weight: bold">订单数</span>
-              </template>
-              <div class="amount-info">
-                <span class="amount-value">{{ detailReport.totalOrders }}单</span>
+            </el-col>
+            <el-col :span="12">
+              <div class="summary-item">
+                <div class="summary-label">订单数</div>
+                <div class="summary-value">{{ detailReport.totalOrders }}单</div>
               </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="never">
-              <template #header>
-                <span style="font-weight: bold">间夜数</span>
-              </template>
-              <div class="amount-info">
-                <span class="amount-value">{{ detailReport.totalNights }}间夜</span>
+            </el-col>
+            <el-col :span="12">
+              <div class="summary-item">
+                <div class="summary-label">间夜数</div>
+                <div class="summary-value">{{ detailReport.totalNights }}间夜</div>
               </div>
-            </el-card>
-          </el-col>
-          <el-col :span="6">
-            <el-card shadow="never">
-              <template #header>
-                <span style="font-weight: bold">平均房价</span>
-              </template>
-              <div class="amount-info">
-                <span class="amount-value">¥{{ detailReport.totalNights > 0 ? Math.floor(detailReport.totalRevenue / detailReport.totalNights) : 0 }}</span>
+            </el-col>
+            <el-col :span="12">
+              <div class="summary-item">
+                <div class="summary-label">平均房价</div>
+                <div class="summary-value">
+                  ¥{{ detailReport.totalNights > 0 ? Math.floor(detailReport.totalRevenue / detailReport.totalNights) : 0 }}
+                </div>
               </div>
-            </el-card>
-          </el-col>
-        </el-row>
+            </el-col>
+          </el-row>
+        </el-card>
 
-        <el-divider content-position="left" style="margin: 20px 0">支付方式统计</el-divider>
+        <!-- 支付方式统计卡片 -->
+        <el-card shadow="never" style="margin-bottom: 20px">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><CreditCard /></el-icon>
+              <span>支付方式统计</span>
+            </div>
+          </template>
+          <el-row :gutter="20">
+            <el-col :span="12" v-for="(value, name) in detailReport.paymentMethodStats" :key="name">
+              <div class="payment-item">
+                <div class="payment-header">
+                  <span class="payment-name">{{ name }}</span>
+                  <span class="payment-amount revenue-text">¥{{ formatMoney(value) }}</span>
+                </div>
+                <el-progress
+                  :percentage="detailReport.totalRevenue > 0 ? Math.floor((value / detailReport.totalRevenue) * 100) : 0"
+                  :stroke-width="20"
+                  :format="formatPercentage"
+                />
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
 
-        <el-table
-          v-if="detailReport.paymentMethodStats"
-          :data="Object.entries(detailReport.paymentMethodStats).map(([name, value]) => ({ name, value }))"
-          border
-          style="margin-bottom: 20px"
-        >
-          <el-table-column prop="name" label="支付方式" width="200" />
-          <el-table-column prop="value" label="金额" width="200">
-            <template #default="{ row }">
-              <span class="revenue-text">¥{{ formatMoney(row.value) }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="占比" width="200">
-            <template #default="{ row }">
-              <el-progress
-                :percentage="detailReport.totalRevenue > 0 ? Math.floor((row.value / detailReport.totalRevenue) * 100) : 0"
-                :stroke-width="20"
-              />
-            </template>
-          </el-table-column>
-        </el-table>
-
-        <el-divider content-position="left" style="margin: 20px 0">房型收入统计</el-divider>
-
-        <el-table
-          v-if="detailReport.roomTypeStats"
-          :data="detailReport.roomTypeStats"
-          border
-        >
-          <el-table-column prop="roomType" label="房型" width="150" />
-          <el-table-column prop="rooms" label="房间数" width="100" />
-          <el-table-column prop="nights" label="间夜数" width="100" />
-          <el-table-column prop="avgPrice" label="平均房价" width="120">
-            <template #default="{ row }">
-              ¥{{ row.avgPrice }}
-            </template>
-          </el-table-column>
-          <el-table-column prop="revenue" label="收入" width="150">
-            <template #default="{ row }">
-              <span class="revenue-text">¥{{ formatMoney(row.revenue) }}</span>
-            </template>
-          </el-table-column>
-        </el-table>
+        <!-- 房型收入统计卡片 -->
+        <el-card shadow="never">
+          <template #header>
+            <div class="card-header-title">
+              <el-icon><OfficeBuilding /></el-icon>
+              <span>房型收入统计</span>
+            </div>
+          </template>
+          <el-row :gutter="20">
+            <el-col :span="12" v-for="(item, index) in detailReport.roomTypeStats" :key="index">
+              <div class="room-type-item">
+                <div class="room-type-header">
+                  <span class="room-type-name">{{ item.roomType }}</span>
+                  <span class="room-type-revenue revenue-text">¥{{ formatMoney(item.revenue) }}</span>
+                </div>
+                <div class="room-type-stats">
+                  <span>房间数：{{ item.rooms }}间</span>
+                  <span>间夜数：{{ item.nights }}夜</span>
+                  <span>平均房价：¥{{ item.avgPrice }}</span>
+                </div>
+              </div>
+            </el-col>
+          </el-row>
+        </el-card>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
-import { Search, Money, Document, Plus, Minus } from "@element-plus/icons-vue";
+import { Search, Money, Document, Plus, Minus, InfoFilled, CreditCard, OfficeBuilding } from "@element-plus/icons-vue";
 import {
   getDailyReportList,
   getDailyReportDetail,
@@ -290,6 +304,9 @@ export default {
     Document,
     Plus,
     Minus,
+    InfoFilled,
+    CreditCard,
+    OfficeBuilding,
   },
   data() {
     return {
@@ -322,6 +339,9 @@ export default {
     formatMoney(value) {
       if (!value) return "0";
       return value.toLocaleString("zh-CN");
+    },
+    formatPercentage(percentage) {
+      return percentage + "%";
     },
     async loadOverview() {
       try {
@@ -503,13 +523,94 @@ export default {
   }
 
   .detail-content {
-    .amount-info {
-      text-align: center;
+    .card-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      color: #303133;
 
-      .amount-value {
-        font-size: 24px;
+      .el-icon {
+        color: #409eff;
+      }
+    }
+
+    .highlight-text {
+      color: #303133;
+      font-weight: bold;
+    }
+
+    .summary-item {
+      padding: 15px;
+      border: 1px solid #ebeef5;
+      border-radius: 8px;
+      text-align: center;
+      background: #fafafa;
+
+      .summary-label {
+        font-size: 13px;
+        color: #909399;
+        margin-bottom: 8px;
+      }
+
+      .summary-value {
+        font-size: 22px;
         font-weight: bold;
-        color: #fa541c;
+        color: #303133;
+      }
+    }
+
+    .payment-item {
+      padding: 15px;
+      border: 1px solid #ebeef5;
+      border-radius: 8px;
+      background: #fafafa;
+
+      .payment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+
+        .payment-name {
+          font-weight: bold;
+          color: #303133;
+        }
+
+        .payment-amount {
+          font-size: 16px;
+        }
+      }
+    }
+
+    .room-type-item {
+      padding: 15px;
+      border: 1px solid #ebeef5;
+      border-radius: 8px;
+      background: #fafafa;
+
+      .room-type-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+
+        .room-type-name {
+          font-weight: bold;
+          color: #303133;
+          font-size: 15px;
+        }
+
+        .room-type-revenue {
+          font-size: 16px;
+        }
+      }
+
+      .room-type-stats {
+        display: flex;
+        gap: 15px;
+        font-size: 13px;
+        color: #909399;
       }
     }
   }
