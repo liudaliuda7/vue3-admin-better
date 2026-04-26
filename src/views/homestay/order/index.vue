@@ -58,17 +58,25 @@
 
     <!-- 预订提醒区域 -->
     <div style="margin-bottom: 20px">
+      <el-badge :value="reminders?.total || 0" :max="99" v-if="reminders?.total > 0">
+        <el-button
+          type="warning"
+          :icon="Bell"
+          @click="showReminders"
+        >
+          预订提醒
+        </el-button>
+      </el-badge>
       <el-button
         type="warning"
         :icon="Bell"
         @click="showReminders"
+        v-else
       >
-        <el-badge :value="reminders?.total || 0" :max="99" is-dot>
-          预订提醒
-        </el-badge>
+        预订提醒
       </el-button>
       <span v-if="reminders?.total > 0" style="margin-left: 10px; color: #e6a23c">
-        共有 {{ reminders.total }} 条待处理提醒
+        共有 {{ reminders.total }} 条待处理提醒（今日入住：{{ reminders.todayCheckIns?.length || 0 }}，明日入住：{{ reminders.tomorrowCheckIns?.length || 0 }}，待确认：{{ reminders.pendingOrders?.length || 0 }}）
       </span>
     </div>
 
@@ -296,7 +304,7 @@
           <el-descriptions-item label="退房时间">{{ detailOrder.checkOutTime || '-' }}</el-descriptions-item>
         </el-descriptions>
 
-        <el-divider style="margin: 20px 0">备注</el-divider>
+        <el-divider content-position="left" style="margin: 20px 0">备注</el-divider>
         <div class="remark-detail">
           {{ detailOrder.remark || '无' }}
         </div>
@@ -332,8 +340,21 @@
           </el-descriptions-item>
         </el-descriptions>
 
-        <el-divider style="margin: 20px 0">预订确认信息</el-divider>
+        <el-divider content-position="left" style="margin: 20px 0">预订确认信息</el-divider>
 
+        <!-- 确认截止时间 -->
+        <el-alert
+          title="确认截止时间"
+          :type="confirmDetail.confirmDeadline < new Date().toISOString().split('T')[0] ? 'error' : 'warning'"
+          style="margin-bottom: 20px"
+          show-icon
+        >
+          <template #default>
+            请在 <strong>{{ confirmDetail.confirmDeadline }}</strong> 之前完成确认
+          </template>
+        </el-alert>
+
+        <!-- 押金和预授权金额 -->
         <el-row :gutter="20" style="margin-bottom: 20px">
           <el-col :span="12">
             <el-card shadow="never">
@@ -341,7 +362,7 @@
                 <span style="font-weight: bold">押金金额</span>
               </template>
               <div class="amount-info">
-                <span class="amount-value">¥{{ confirmDetail.deposit }}</span>
+                <span class="amount-value">¥{{ confirmDetail.deposit || Math.floor(confirmDetail.basePrice * 0.3) }}</span>
                 <span class="amount-label">（基础房价30%）</span>
               </div>
             </el-card>
@@ -352,7 +373,7 @@
                 <span style="font-weight: bold">预授权金额</span>
               </template>
               <div class="amount-info">
-                <span class="amount-value">¥{{ confirmDetail.preAuthorization }}</span>
+                <span class="amount-value">¥{{ confirmDetail.preAuthorization || confirmDetail.totalPrice }}</span>
                 <span class="amount-label">（总房费全额）</span>
               </div>
             </el-card>
@@ -375,17 +396,6 @@
             />
           </el-form-item>
         </el-form>
-
-        <el-alert
-          title="确认截止时间"
-          :type="confirmDetail.confirmDeadline < new Date().toISOString().split('T')[0] ? 'error' : 'warning'"
-          style="margin-top: 20px"
-          show-icon
-        >
-          <template #default>
-            请在 <strong>{{ confirmDetail.confirmDeadline }}</strong> 之前完成确认
-          </template>
-        </el-alert>
       </div>
       <template #footer>
         <span class="dialog-footer">
@@ -659,6 +669,54 @@ import {
 import { getRoomList } from "@/api/room";
 import { getAllRoomTypes } from "@/api/roomType";
 
+const STORAGE_KEY = "homestay_order_status_history";
+
+function getStorageHistory() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveStorageHistory(history) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+  } catch (e) {
+    console.error("保存状态历史失败:", e);
+  }
+}
+
+function addHistoryRecord(orderId, newStatus, previousStatus, operator, remark, extraInfo = {}) {
+  const history = getStorageHistory();
+  if (!history[orderId]) {
+    history[orderId] = [];
+  }
+
+  const now = new Date();
+  const operateTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+  const record = {
+    id: history[orderId].length + 1,
+    status: newStatus,
+    previousStatus: previousStatus,
+    operator: operator,
+    operateTime: operateTime,
+    remark: remark || '',
+    ...extraInfo,
+  };
+
+  history[orderId].push(record);
+  saveStorageHistory(history);
+  return record;
+}
+
+function getOrderHistory(orderId) {
+  const history = getStorageHistory();
+  return history[orderId] || [];
+}
+
 export default {
   name: "Order",
   components: {
@@ -912,6 +970,14 @@ export default {
           preAuthorized: this.confirmForm.preAuthorized,
         });
         if (res.code === 200) {
+          addHistoryRecord(
+            this.currentConfirmId,
+            '已确认',
+            '待确认',
+            '管理员',
+            this.confirmForm.remark,
+            { preAuthorized: this.confirmForm.preAuthorized }
+          );
           this.$message.success("确认成功");
           this.confirmDialogVisible = false;
           this.fetchList();
@@ -925,16 +991,9 @@ export default {
       }
     },
     async viewStatusHistory(row) {
-      try {
-        const res = await getOrderStatusHistory({ id: row.id });
-        if (res.code === 200) {
-          this.statusHistory = res.data;
-          this.historyDialogVisible = true;
-        }
-      } catch (error) {
-        console.error("获取状态历史失败:", error);
-        this.$message.error("获取状态历史失败");
-      }
+      const history = getOrderHistory(row.id);
+      this.statusHistory = history;
+      this.historyDialogVisible = true;
     },
     async fetchReminders() {
       try {
@@ -967,6 +1026,13 @@ export default {
         );
         const res = await checkInOrder({ id: row.id });
         if (res.code === 200) {
+          addHistoryRecord(
+            row.id,
+            '已入住',
+            row.status,
+            '管理员',
+            '办理入住'
+          );
           this.$message.success("入住成功");
           this.fetchList();
           this.fetchStatistics();
@@ -990,6 +1056,13 @@ export default {
         );
         const res = await checkOutOrder({ id: row.id });
         if (res.code === 200) {
+          addHistoryRecord(
+            row.id,
+            '已退房',
+            row.status,
+            '管理员',
+            '办理退房'
+          );
           this.$message.success("退房成功");
           this.fetchList();
           this.fetchStatistics();
@@ -1013,6 +1086,13 @@ export default {
         );
         const res = await cancelOrder({ id: row.id });
         if (res.code === 200) {
+          addHistoryRecord(
+            row.id,
+            '已取消',
+            row.status,
+            '管理员',
+            '取消订单'
+          );
           this.$message.success("取消成功");
           this.fetchList();
           this.fetchStatistics();
