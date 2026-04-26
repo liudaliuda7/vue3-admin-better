@@ -340,6 +340,18 @@
       destroy-on-close
     >
       <div v-if="confirmDetail" class="confirm-detail">
+        <!-- 确认截止时间 -->
+        <el-alert
+          title="确认截止时间"
+          :type="confirmDetail.confirmDeadline < new Date().toISOString().split('T')[0] ? 'error' : 'warning'"
+          style="margin-bottom: 20px"
+          show-icon
+        >
+          <template #default>
+            请在 <strong>{{ confirmDetail.confirmDeadline }}</strong> 之前完成确认
+          </template>
+        </el-alert>
+
         <el-descriptions :column="2" border>
           <el-descriptions-item label="订单号">{{ confirmDetail.orderNo }}</el-descriptions-item>
           <el-descriptions-item label="状态">
@@ -362,18 +374,6 @@
         </el-descriptions>
 
         <el-divider content-position="left" style="margin: 20px 0">预订确认信息</el-divider>
-
-        <!-- 确认截止时间 -->
-        <el-alert
-          title="确认截止时间"
-          :type="confirmDetail.confirmDeadline < new Date().toISOString().split('T')[0] ? 'error' : 'warning'"
-          style="margin-bottom: 20px"
-          show-icon
-        >
-          <template #default>
-            请在 <strong>{{ confirmDetail.confirmDeadline }}</strong> 之前完成确认
-          </template>
-        </el-alert>
 
         <!-- 押金和预授权金额 -->
         <el-row :gutter="20" style="margin-bottom: 20px">
@@ -482,54 +482,71 @@
           style="margin-bottom: 20px"
         />
 
-        <!-- 今日入住提醒 -->
-        <div v-if="reminders.todayCheckIns && reminders.todayCheckIns.length > 0">
-          <el-divider content-position="left">
-            <span style="color: #67c23a"><el-icon><Bell /></el-icon> 今日入住提醒</span>
-          </el-divider>
-          <el-table :data="reminders.todayCheckIns" stripe size="small">
-            <el-table-column prop="orderNo" label="订单号" width="160" />
-            <el-table-column prop="customerName" label="客户姓名" width="100" />
-            <el-table-column prop="roomType" label="房型" width="100" />
-            <el-table-column prop="roomNumber" label="房间号" width="80" />
-            <el-table-column prop="customerPhone" label="联系电话" width="120" />
-          </el-table>
-        </div>
+        <el-tabs v-model="activeTab" type="card">
+          <!-- 今日入住提醒 -->
+          <el-tab-pane
+            :label="`今日入住 (${reminders.todayCheckIns?.length || 0})`"
+            name="today"
+          >
+            <el-table
+              v-if="reminders.todayCheckIns && reminders.todayCheckIns.length > 0"
+              :data="reminders.todayCheckIns"
+              stripe
+            >
+              <el-table-column prop="orderNo" label="订单号" width="160" />
+              <el-table-column prop="customerName" label="客户姓名" width="100" />
+              <el-table-column prop="roomType" label="房型" width="100" />
+              <el-table-column prop="roomNumber" label="房间号" width="80" />
+              <el-table-column prop="customerPhone" label="联系电话" width="120" />
+            </el-table>
+            <el-empty v-else description="暂无今日入住提醒" />
+          </el-tab-pane>
 
-        <!-- 明日入住提醒 -->
-        <div v-if="reminders.tomorrowCheckIns && reminders.tomorrowCheckIns.length > 0">
-          <el-divider content-position="left">
-            <span style="color: #409eff"><el-icon><Clock /></el-icon> 明日入住提醒</span>
-          </el-divider>
-          <el-table :data="reminders.tomorrowCheckIns" stripe size="small">
-            <el-table-column prop="orderNo" label="订单号" width="160" />
-            <el-table-column prop="customerName" label="客户姓名" width="100" />
-            <el-table-column prop="roomType" label="房型" width="100" />
-            <el-table-column prop="roomNumber" label="房间号" width="80" />
-            <el-table-column prop="customerPhone" label="联系电话" width="120" />
-          </el-table>
-        </div>
+          <!-- 待确认订单 -->
+          <el-tab-pane
+            :label="`待确认 (${reminders.pendingOrders?.length || 0})`"
+            name="pending"
+          >
+            <el-table
+              v-if="reminders.pendingOrders && reminders.pendingOrders.length > 0"
+              :data="reminders.pendingOrders"
+              stripe
+            >
+              <el-table-column prop="orderNo" label="订单号" width="160" />
+              <el-table-column prop="customerName" label="客户姓名" width="100" />
+              <el-table-column prop="roomType" label="房型" width="100" />
+              <el-table-column prop="roomNumber" label="房间号" width="80" />
+              <el-table-column prop="customerPhone" label="联系电话" width="120" />
+              <el-table-column label="操作" width="100">
+                <template #default="{ row }">
+                  <el-button type="text" @click="quickConfirmFromReminder(row)">
+                    去确认
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <el-empty v-else description="暂无待确认订单" />
+          </el-tab-pane>
 
-        <!-- 待确认订单提醒 -->
-        <div v-if="reminders.pendingOrders && reminders.pendingOrders.length > 0">
-          <el-divider content-position="left">
-            <span style="color: #e6a23c"><el-icon><Warning /></el-icon> 待确认订单</span>
-          </el-divider>
-          <el-table :data="reminders.pendingOrders" stripe size="small">
-            <el-table-column prop="orderNo" label="订单号" width="160" />
-            <el-table-column prop="customerName" label="客户姓名" width="100" />
-            <el-table-column prop="roomType" label="房型" width="100" />
-            <el-table-column prop="roomNumber" label="房间号" width="80" />
-            <el-table-column prop="customerPhone" label="联系电话" width="120" />
-            <el-table-column label="操作" width="100">
-              <template #default="{ row }">
-                <el-button type="text" @click="quickConfirmFromReminder(row)">
-                  去确认
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </div>
+          <!-- 明日入住提醒 -->
+          <el-tab-pane
+            :label="`明日入住 (${reminders.tomorrowCheckIns?.length || 0})`"
+            name="tomorrow"
+          >
+            <el-table
+              v-if="reminders.tomorrowCheckIns && reminders.tomorrowCheckIns.length > 0"
+              :data="reminders.tomorrowCheckIns"
+              stripe
+            >
+              <el-table-column prop="orderNo" label="订单号" width="160" />
+              <el-table-column prop="customerName" label="客户姓名" width="100" />
+              <el-table-column prop="roomType" label="房型" width="100" />
+              <el-table-column prop="roomNumber" label="房间号" width="80" />
+              <el-table-column prop="customerPhone" label="联系电话" width="120" />
+            </el-table>
+            <el-empty v-else description="暂无明日入住提醒" />
+          </el-tab-pane>
+        </el-tabs>
 
         <el-empty v-if="reminders.total === 0" description="暂无预订提醒" />
       </div>
@@ -790,6 +807,7 @@ export default {
       statusHistory: [],
       reminders: null,
       currentConfirmId: null,
+      activeTab: "today",
       confirmForm: {
         preAuthorized: true,
         remark: '',
@@ -1305,8 +1323,8 @@ export default {
 .pulse-badge {
   :deep(.el-badge__content) {
     animation: pulse-scale 1.5s ease-in-out infinite;
-    top: 5px;
-    right: 5px;
+    top: -12px;
+    right: -10px;
   }
 }
 
