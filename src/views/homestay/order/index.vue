@@ -57,29 +57,32 @@
     </el-row>
 
     <!-- 预订提醒区域 -->
-    <div style="margin-bottom: 20px">
-      <el-badge
-        class="pulse-badge"
-        :value="reminders?.total || 0"
-        :max="99"
-        v-if="reminders?.total > 0"
-      >
+    <div style="margin-bottom: 20px; display: flex; align-items: center">
+      <div class="reminder-button-wrapper">
+        <el-badge
+          class="pulse-badge"
+          :value="reminders?.total || 0"
+          :max="99"
+          v-if="reminders?.total > 0"
+          :hidden="reminders?.total === 0"
+        >
+          <el-button
+            type="warning"
+            :icon="Bell"
+            @click="showReminders"
+          >
+            预订提醒
+          </el-button>
+        </el-badge>
         <el-button
           type="warning"
           :icon="Bell"
           @click="showReminders"
+          v-else
         >
           预订提醒
         </el-button>
-      </el-badge>
-      <el-button
-        type="warning"
-        :icon="Bell"
-        @click="showReminders"
-        v-else
-      >
-        预订提醒
-      </el-button>
+      </div>
       <span v-if="reminders?.total > 0" style="margin-left: 10px; color: #e6a23c">
         共有 {{ reminders.total }} 条待处理提醒（今日入住：{{ reminders.todayCheckIns?.length || 0 }}，明日入住：{{ reminders.tomorrowCheckIns?.length || 0 }}，待确认：{{ reminders.pendingOrders?.length || 0 }}）
       </span>
@@ -99,81 +102,94 @@
       </template>
 
       <!-- 搜索表单 -->
-      <el-form :inline="true" :model="searchForm" class="search-form">
-        <el-form-item label="订单号">
-          <el-input
-            v-model="searchForm.orderNo"
-            placeholder="请输入订单号"
-            clearable
-            style="width: 180px"
-          />
-        </el-form-item>
-        <el-form-item label="客户姓名">
-          <el-input
-            v-model="searchForm.customerName"
-            placeholder="请输入客户姓名"
-            clearable
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select
-            v-model="searchForm.status"
-            placeholder="请选择状态"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="item in statusList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+      <div class="search-wrapper">
+        <el-form :inline="true" :model="searchForm" class="search-form">
+          <el-form-item label="订单号">
+            <el-input
+              v-model="searchForm.orderNo"
+              placeholder="请输入订单号"
+              clearable
+              style="width: 150px"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="来源">
-          <el-select
-            v-model="searchForm.source"
-            placeholder="请选择来源"
-            clearable
-            style="width: 150px"
-          >
-            <el-option
-              v-for="item in sourceList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+          </el-form-item>
+          <el-form-item label="客户姓名">
+            <el-input
+              v-model="searchForm.customerName"
+              placeholder="请输入客户姓名"
+              clearable
+              style="width: 120px"
             />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="入住日期">
-          <el-date-picker
-            v-model="searchForm.checkInDate"
-            type="date"
-            placeholder="选择日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item label="退房日期">
-          <el-date-picker
-            v-model="searchForm.checkOutDate"
-            type="date"
-            placeholder="选择日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 150px"
-          />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleSearch">
-            <el-icon><Search /></el-icon>
-            搜索
-          </el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+          </el-form-item>
+          <el-form-item label="状态">
+            <el-select
+              v-model="searchForm.status"
+              placeholder="请选择状态"
+              clearable
+              style="width: 120px"
+            >
+              <el-option
+                v-for="item in statusList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="来源">
+            <el-select
+              v-model="searchForm.source"
+              placeholder="请选择来源"
+              clearable
+              style="width: 120px"
+            >
+              <el-option
+                v-for="item in sourceList"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="日期范围">
+            <el-date-picker
+              v-model="searchForm.dateRange"
+              type="daterange"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              format="YYYY-MM-DD"
+              value-format="YYYY-MM-DD"
+              style="width: 240px"
+            />
+          </el-form-item>
+          <el-form-item label="金额范围">
+            <el-input-number
+              v-model="searchForm.minPrice"
+              :min="0"
+              placeholder="最低"
+              :precision="0"
+              controls-position="right"
+              style="width: 100px"
+            />
+            <span style="margin: 0 5px">-</span>
+            <el-input-number
+              v-model="searchForm.maxPrice"
+              :min="0"
+              placeholder="最高"
+              :precision="0"
+              controls-position="right"
+              style="width: 100px"
+            />
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleSearch">
+              <el-icon><Search /></el-icon>
+              搜索
+            </el-button>
+            <el-button @click="handleReset">重置</el-button>
+          </el-form-item>
+        </el-form>
+      </div>
 
       <!-- 订单列表 -->
       <el-table
@@ -755,8 +771,9 @@ export default {
         customerName: "",
         status: "",
         source: "",
-        checkInDate: "",
-        checkOutDate: "",
+        dateRange: [],
+        minPrice: null,
+        maxPrice: null,
       },
       pagination: {
         pageNo: 1,
@@ -822,11 +839,29 @@ export default {
     async fetchList() {
       this.loading = true;
       try {
-        const res = await getOrderList({
-          ...this.searchForm,
+        const params = {
+          orderNo: this.searchForm.orderNo,
+          customerName: this.searchForm.customerName,
+          status: this.searchForm.status,
+          source: this.searchForm.source,
           pageNo: this.pagination.pageNo,
           pageSize: this.pagination.pageSize,
-        });
+        };
+
+        if (this.searchForm.dateRange && this.searchForm.dateRange.length === 2) {
+          params.startDate = this.searchForm.dateRange[0];
+          params.endDate = this.searchForm.dateRange[1];
+        }
+
+        if (this.searchForm.minPrice !== null && this.searchForm.minPrice !== undefined) {
+          params.minPrice = this.searchForm.minPrice;
+        }
+
+        if (this.searchForm.maxPrice !== null && this.searchForm.maxPrice !== undefined) {
+          params.maxPrice = this.searchForm.maxPrice;
+        }
+
+        const res = await getOrderList(params);
         if (res.code === 200) {
           this.orderList = res.data;
           this.pagination.total = res.totalCount;
@@ -901,8 +936,9 @@ export default {
         customerName: "",
         status: "",
         source: "",
-        checkInDate: "",
-        checkOutDate: "",
+        dateRange: [],
+        minPrice: null,
+        maxPrice: null,
       };
       this.pagination.pageNo = 1;
       this.fetchList();
@@ -1269,6 +1305,8 @@ export default {
 .pulse-badge {
   :deep(.el-badge__content) {
     animation: pulse-scale 1.5s ease-in-out infinite;
+    top: 5px;
+    right: 5px;
   }
 }
 
@@ -1287,10 +1325,23 @@ export default {
   }
 }
 
+/* 提醒按钮容器 */
+.reminder-button-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
 /* el-divider样式 */
 :deep(.el-divider) {
-  .el-divider__text.is-left {
-    padding-left: 0;
+  .el-divider__text {
+    padding-left: 0 !important;
+  }
+}
+
+/* 所有弹窗body padding */
+:deep(.el-dialog) {
+  .el-dialog__body {
+    padding: 20px !important;
   }
 }
 </style>
