@@ -68,7 +68,7 @@
             v-model="searchForm.orderNo"
             placeholder="请输入订单号"
             clearable
-            style="width: 160px"
+            style="width: 140px"
           />
         </el-form-item>
         <el-form-item label="客户姓名">
@@ -76,15 +76,7 @@
             v-model="searchForm.customerName"
             placeholder="请输入姓名"
             clearable
-            style="width: 120px"
-          />
-        </el-form-item>
-        <el-form-item label="手机号">
-          <el-input
-            v-model="searchForm.phone"
-            placeholder="请输入手机号"
-            clearable
-            style="width: 140px"
+            style="width: 100px"
           />
         </el-form-item>
         <el-form-item label="房间号">
@@ -100,7 +92,7 @@
             v-model="searchForm.status"
             placeholder="请选择状态"
             clearable
-            style="width: 120px"
+            style="width: 100px"
           >
             <el-option
               v-for="item in statusList"
@@ -109,6 +101,18 @@
               :value="item.value"
             />
           </el-select>
+        </el-form-item>
+        <el-form-item label="入住日期范围">
+          <el-date-picker
+            v-model="searchForm.dateRange"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            style="width: 220px"
+          />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">
@@ -343,6 +347,7 @@ export default {
         phone: "",
         roomNumber: "",
         status: "",
+        dateRange: [],
       },
       pagination: {
         pageNo: 1,
@@ -400,11 +405,22 @@ export default {
     async fetchList() {
       this.loading = true;
       try {
-        const res = await getCheckInList({
-          ...this.searchForm,
+        const params = {
+          orderNo: this.searchForm.orderNo,
+          customerName: this.searchForm.customerName,
+          phone: this.searchForm.phone,
+          roomNumber: this.searchForm.roomNumber,
+          status: this.searchForm.status,
           pageNo: this.pagination.pageNo,
           pageSize: this.pagination.pageSize,
-        });
+        };
+
+        if (this.searchForm.dateRange && this.searchForm.dateRange.length === 2) {
+          params.startDate = this.searchForm.dateRange[0];
+          params.endDate = this.searchForm.dateRange[1];
+        }
+
+        const res = await getCheckInList(params);
         if (res.code === 200) {
           this.checkInList = res.data;
           this.pagination.total = res.totalCount;
@@ -436,6 +452,7 @@ export default {
         phone: "",
         roomNumber: "",
         status: "",
+        dateRange: [],
       };
       this.pagination.pageNo = 1;
       this.fetchList();

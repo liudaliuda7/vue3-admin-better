@@ -132,6 +132,8 @@ module.exports = [
         phone = '',
         roomNumber = '',
         status = '',
+        startDate = '',
+        endDate = '',
       } = config.body || {}
 
       let mockList = checkInList.filter((item) => {
@@ -141,6 +143,10 @@ module.exports = [
         if (phone && item.phone.indexOf(phone) < 0) match = false
         if (roomNumber && item.roomNumber.indexOf(roomNumber) < 0) match = false
         if (status && item.status !== status) match = false
+        
+        if (startDate && item.checkInDate < startDate) match = false
+        if (endDate && item.checkInDate > endDate) match = false
+        
         return match
       })
 

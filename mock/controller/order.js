@@ -78,8 +78,10 @@ module.exports = [
         customerName = '',
         status = '',
         source = '',
-        checkInDate = '',
-        checkOutDate = ''
+        startDate = '',
+        endDate = '',
+        minPrice = null,
+        maxPrice = null,
       } = config.body || {}
 
       let mockList = orderList.filter((item) => {
@@ -88,8 +90,13 @@ module.exports = [
         if (customerName && item.customerName.indexOf(customerName) < 0) match = false
         if (status && item.status !== status) match = false
         if (source && item.source !== source) match = false
-        if (checkInDate && item.checkInDate < checkInDate) match = false
-        if (checkOutDate && item.checkOutDate > checkOutDate) match = false
+        
+        if (startDate && item.checkInDate < startDate) match = false
+        if (endDate && item.checkInDate > endDate) match = false
+        
+        if (minPrice !== null && minPrice !== undefined && item.totalPrice < minPrice) match = false
+        if (maxPrice !== null && maxPrice !== undefined && item.totalPrice > maxPrice) match = false
+        
         return match
       })
 
