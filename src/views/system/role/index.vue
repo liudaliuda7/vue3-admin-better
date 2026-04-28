@@ -354,11 +354,12 @@ export default {
     },
     async handleEdit(row) {
       this.formType = "edit";
+      this.formData = { ...row };
+      this.formDialogVisible = true;
       try {
         const res = await getRoleDetail({ id: row.id });
         if (res.code === 200) {
           this.formData = { ...res.data };
-          this.formDialogVisible = true;
         }
       } catch (error) {
         console.error("获取角色详情失败:", error);
@@ -540,7 +541,7 @@ export default {
 
       .group-title {
         font-weight: bold;
-        margin-bottom: 12px;
+        line-height: normal;
         color: #303133;
         font-size: 14px;
       }
