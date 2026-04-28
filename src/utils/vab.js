@@ -140,6 +140,9 @@ export const faToElIcon = (icon) => {
     "bar-chart-2-fill": "TrendCharts",
     "table-fill": "Grid",
     "refund": "RefreshLeft",
+    settings: "Tools",
+    "user-settings": "Setting",
+    "user-3": "User",
 
     // 默认情况
     default: "More",

@@ -513,5 +513,17 @@ export default {
       color: #606266;
     }
   }
+
+  :deep(.el-dialog) {
+    .el-dialog__header {
+      padding: 20px 20px 0;
+    }
+    .el-dialog__body {
+      padding: 20px;
+    }
+    .el-dialog__footer {
+      padding: 10px 20px 20px;
+    }
+  }
 }
 </style>
