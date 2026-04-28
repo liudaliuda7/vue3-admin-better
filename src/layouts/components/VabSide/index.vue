@@ -2,13 +2,13 @@
   <el-scrollbar :class="{ 'is-collapse': collapse }" class="side-container">
     <vab-logo />
     <el-menu
-      active-text-color=" hsla(0, 0%, 100%, 0.95)"
-      background-color="#21252b"
+      :active-text-color="menuActiveColor"
+      :background-color="menuBackground"
       :collapse="collapse"
       :collapse-transition="false"
       :default-active="activeMenu"
       :default-openeds="defaultOpens"
-      text-color=" hsla(0, 0%, 100%, 0.95)"
+      :text-color="menuColor"
       mode="vertical"
     >
       <template v-for="route in routes">
@@ -20,7 +20,7 @@
 
 <script setup>
 import variables from "@/styles/variables.scss";
-import { computed } from "vue";
+import { computed, onMounted, watch } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
 import { defaultOopeneds } from "@/config";
@@ -34,9 +34,21 @@ const route = useRoute();
 
 const collapse = computed(() => store.getters["settings/collapse"]);
 const routes = computed(() => store.getters["routes/routes"]);
+const customColors = computed(() => store.getters["settings/customColors"]);
+
+const menuBackground = computed(() => {
+  return getComputedStyle(document.documentElement).getPropertyValue("--vab-menu-background").trim() || customColors.value.menuBackground || "#3d352e";
+});
+
+const menuColor = computed(() => {
+  return getComputedStyle(document.documentElement).getPropertyValue("--vab-menu-color").trim() || customColors.value.menuColor || "hsla(0, 0%, 100%, 0.95)";
+});
+
+const menuActiveColor = computed(() => {
+  return getComputedStyle(document.documentElement).getPropertyValue("--vab-menu-active-color").trim() || customColors.value.menuActiveColor || "#ffffff";
+});
 
 const defaultOpens = computed(() => {
-  // 使用配置文件中的defaultOopeneds
   return defaultOopeneds;
 });
 
@@ -52,13 +64,12 @@ const activeMenu = computed(() => {
 <style lang="scss" scoped>
 @mixin active {
   &:hover {
-    color: $base-color-white;
-    background-color: $base-menu-background-active !important;
+    background-color: var(--vab-menu-hover-background) !important;
   }
 
   &.is-active {
-    color: $base-color-white;
-    background-color: $base-menu-background-active !important;
+    color: var(--vab-menu-active-color) !important;
+    background-color: var(--vab-menu-active-background) !important;
   }
 }
 
@@ -71,7 +82,7 @@ const activeMenu = computed(() => {
   width: $base-left-menu-width;
   height: 100vh;
   overflow: hidden;
-  background: $base-menu-background;
+  background: var(--vab-menu-background);
   box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
   transition: width $base-transition-time;
 
@@ -107,12 +118,14 @@ const activeMenu = computed(() => {
 
     .el-menu {
       border: 0;
+      background-color: var(--vab-menu-background) !important;
     }
 
     .el-menu-item,
     .el-submenu__title {
       height: $base-menu-item-height;
       line-height: $base-menu-item-height;
+      color: var(--vab-menu-color) !important;
     }
 
     .el-menu-item {
