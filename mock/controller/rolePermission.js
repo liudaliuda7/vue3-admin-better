@@ -395,7 +395,13 @@ module.exports = [
       }
       const start = (pageNo - 1) * pageSize;
       const end = start + pageSize;
-      const pageList = filteredList.slice(start, end);
+      const pageList = filteredList.slice(start, end).map((user) => ({
+        ...user,
+        roles: user.roles
+          .map((roleId) => roleList.find((r) => r.id === roleId))
+          .filter((r) => r)
+          .map((r) => ({ id: r.id, name: r.name, code: r.code })),
+      }));
       return {
         code: 200,
         msg: "success",
