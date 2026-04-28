@@ -127,6 +127,36 @@ const data = [
     ],
   },
   {
+    path: "/system",
+    component: "Layout",
+    redirect: "noRedirect",
+    name: "System",
+    alwaysShow: true,
+    meta: { title: "系统管理", icon: "settings", permissions: ["admin"] },
+    children: [
+      {
+        path: "role",
+        name: "Role",
+        component: "@/views/system/role/index",
+        meta: {
+          title: "角色管理",
+          icon: "user-settings",
+          permissions: ["admin"],
+        },
+      },
+      {
+        path: "user",
+        name: "User",
+        component: "@/views/system/user/index",
+        meta: {
+          title: "用户管理",
+          icon: "user-3",
+          permissions: ["admin"],
+        },
+      },
+    ],
+  },
+  {
     path: "/vab",
     component: "Layout",
     redirect: "noRedirect",
